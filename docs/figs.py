@@ -31,7 +31,7 @@ def latex_escape(value):
 
 def load_csv(path):
     if not path.is_file():
-        raise SystemExit(f"Dados ausentes: {path}. Execute experimentos/executar.py primeiro.")
+        raise SystemExit(f"CSV experimental ausente: {path}")
     with path.open(newline="", encoding="utf-8") as source:
         return list(csv.DictReader(source))
 
@@ -369,8 +369,8 @@ def make_plots(construction, searches, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=ROOT / "experimentos/dados")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "experimentos/graficos")
+    parser.add_argument("--data-dir", type=Path, default=ROOT / "resultados")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "docs/build/graficos")
     args = parser.parse_args()
     construction = load_csv(args.data_dir / "construcao.csv")
     searches = load_csv(args.data_dir / "busca.csv")
@@ -378,19 +378,19 @@ def main():
         ["dataset", "size", "tree", "key"], BUILD_METRICS)
     search_summary = grouped_summary(searches,
         ["dataset", "size", "search_type", "query_count", "tree"], SEARCH_METRICS)
-    write_summary(args.data_dir / "resumo_construcao.csv", build_summary)
-    write_summary(args.data_dir / "resumo_busca.csv", search_summary)
+    build_dir = ROOT / "docs/build"
+    build_dir.mkdir(parents=True, exist_ok=True)
+    write_summary(build_dir / "resumo_construcao.csv", build_summary)
+    write_summary(build_dir / "resumo_busca.csv", search_summary)
     tests = paired_t_tests(searches)
-    write_t_tests(args.data_dir / "testes_pareados.tex", tests)
-    report_dir = ROOT / "relatorio"
-    report_dir.mkdir(exist_ok=True)
-    latex_table(report_dir / "tabela_construcao.tex", build_summary, BUILD_METRICS)
-    latex_table(report_dir / "tabela_busca.tex", search_summary, SEARCH_METRICS)
+    write_t_tests(build_dir / "testes_pareados.tex", tests)
+    latex_table(build_dir / "tabela_construcao.tex", build_summary, BUILD_METRICS)
+    latex_table(build_dir / "tabela_busca.tex", search_summary, SEARCH_METRICS)
     make_plots(construction, searches, args.output_dir)
     if not tests:
         print("Ainda não há configurações com pares completos suficientes para teste t.")
     else:
-        print(f"Teste t pareado: {len(tests)} comparações salvas em {args.data_dir / 'testes_pareados.tex'}")
+        print(f"Teste t pareado: {len(tests)} comparações salvas em {ROOT / 'docs/build/testes_pareados.tex'}")
 
 
 if __name__ == "__main__":

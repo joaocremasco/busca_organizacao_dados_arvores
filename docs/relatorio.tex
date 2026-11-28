@@ -11,9 +11,9 @@
 \geometry{margin=2.5cm}
 \newcommand{\TODO}[1]{\textbf{[TODO: #1]}}
 \newcommand{\grafico}[2]{%
-  \IfFileExists{../experimentos/graficos/#1.pdf}{%
+  \IfFileExists{build/graficos/#1.pdf}{%
     \begin{figure}[H]\centering
-    \includegraphics[width=0.9\textwidth]{../experimentos/graficos/#1.pdf}
+    \includegraphics[width=0.9\textwidth]{build/graficos/#1.pdf}
     \caption{#2}\end{figure}%
   }{\TODO{gerar o gráfico #1}}%
 }
@@ -89,22 +89,22 @@ Essas observações são limitadas a dois tamanhos pequenos e a uma máquina. Fr
 \section{Protocolo experimental e resultados}
 As medições deste relatório foram feitas nas duas bases locais do Projeto 1. O script seleciona registros por reservoir sampling, embaralha a amostra e fixa a semente em 20261125. Foram usados tamanhos de 1000 e 10000 registros, dez repetições por configuração, buscas simples com 1, 10, 100 e 1000 chaves e buscas complexas com 10, 100 e 1000 chaves distribuídas entre duas colunas. As consultas incluem valores presentes, inexistentes e repetidos. A ordem das árvores é rotacionada entre repetições. As saídas foram comparadas por MD5 em cada configuração; todas coincidiram.
 
-O escopo medido é menor que os tamanhos máximos oferecidos pelos scripts (100000 e 500000 registros). Portanto, as observações abaixo descrevem apenas as amostras de 1000 e 10000 registros e não devem ser extrapoladas para bases maiores. Os CSVs brutos, o ambiente de execução e os resumos estão em \texttt{experimentos/dados/}; os gráficos são gerados em \texttt{experimentos/graficos/}.
+Foram medidos somente os tamanhos de 1000 e 10000 registros; os resultados não devem ser extrapolados para bases maiores. Os CSVs brutos e o ambiente de execução estão em \texttt{resultados/}; as tabelas e os gráficos auxiliares são gerados em \texttt{docs/build/}.
 
 O experimento foi executado em Linux x86\_64, kernel 6.18.62-1-lts, GCC 16.2.1 e flags \texttt{-std=c99 -Wall -Wextra -Wpedantic -O2}, em Intel Core i5-10210U. A coleta foi feita em uma única máquina; variação de frequência, cache e carga concorrente continuam sendo possíveis fontes de ruído.
 
 \subsection{Construção}
-\IfFileExists{tabela_construcao.tex}{\input{tabela_construcao.tex}}{\TODO{executar experimentos/analise.py para inserir a tabela de construção}}
+\IfFileExists{build/tabela_construcao.tex}{\input{build/tabela_construcao.tex}}{\TODO{executar docs/figs.py para inserir a tabela de construção}}
 
 \subsection{Busca simples e complexa}
-\IfFileExists{tabela_busca.tex}{\input{tabela_busca.tex}}{\TODO{executar experimentos/analise.py para inserir as tabelas de busca}}
+\IfFileExists{build/tabela_busca.tex}{\input{build/tabela_busca.tex}}{\TODO{executar docs/figs.py para inserir as tabelas de busca}}
 
 \subsection{Estatística pareada}
 Para as diferenças pareadas $d_i=x_i^{(A)}-x_i^{(B)}$, calcula-se $\bar d$, o desvio padrão amostral $s_d$ e $t=\bar d/(s_d/\sqrt{r})$. Para dez repetições, o valor crítico bilateral a 5\% com nove graus de liberdade é 2,262. Rejeita-se $H_0$ quando $|t|>2,262$. A análise automática também registra o valor-p se SciPy estiver instalado.
 
 Na configuração de asteroides, 1000 registros e consulta complexa de 10 chaves, ABB contra AVL produziu $t=2{,}753$, acima do crítico, enquanto AVL contra rubro-negra produziu $t=-1{,}000$. Na configuração de games, 10000 registros e busca simples de 1000 chaves, os valores foram $t=1{,}005$ para ABB contra AVL e $t=0{,}234$ para AVL contra rubro-negra. Assim, somente o primeiro par apresentou diferença estatisticamente detectável entre as quatro comparações selecionadas. A diferença média desse par foi de apenas 0,0008 ms; isso não representa, por si só, um ganho prático relevante. Os tempos de busca são muito pequenos diante dos custos de carregar o índice e buscar/gravar registros, e a impressão com três casas decimais limita a leitura de diferenças muito finas.
 
-\IfFileExists{../experimentos/dados/testes_pareados.tex}{\input{../experimentos/dados/testes_pareados.tex}}{\TODO{arquivo de teste pareado ausente}}
+\IfFileExists{build/testes_pareados.tex}{\input{build/testes_pareados.tex}}{\TODO{arquivo de teste pareado ausente}}
 
 \subsection{Gráficos}
 \grafico{construcao_asteroids_year}{Construção por tamanho: asteroides, chave year.}

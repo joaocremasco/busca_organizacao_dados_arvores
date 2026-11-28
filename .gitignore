@@ -1,7 +1,12 @@
 /build/
 /trabalho
+/trabalho_asan
 *.o
 /indices/*
 !/indices/.gitkeep
-/resultados/*
-!/resultados/.gitkeep
+/docs/build/
+/docs/*.aux
+/docs/*.log
+/docs/*.out
+/docs/*.toc
+/docs/__pycache__/
