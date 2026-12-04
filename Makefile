@@ -2,7 +2,7 @@ CC ?= cc
 CFLAGS ?= -std=c99 -Wall -Wextra -Wpedantic -O2 -MMD -MP
 CPPFLAGS ?= -Iinclude
 BUILD := build
-SOURCES := src/util.c src/timer.c src/item.c src/reader.c src/abb.c src/avl.c src/rubro_negra.c src/tree.c src/index_file.c src/cli.c src/query.c src/offset_set.c src/fetch.c src/app.c src/main.c
+SOURCES := src/util.c src/timer.c src/item.c src/reader.c src/abb.c src/avl.c src/rubro_negra.c src/tree.c src/index_file.c src/cli.c src/query.c src/offset_set.c src/fetch.c src/index_app.c src/search_app.c src/app.c src/main.c
 OBJECTS := $(SOURCES:src/%.c=$(BUILD)/%.o)
 TREE_OBJECTS := $(BUILD)/util.o $(BUILD)/item.o $(BUILD)/abb.o $(BUILD)/avl.o $(BUILD)/rubro_negra.o $(BUILD)/tree.o
 ASAN_CFLAGS ?= -std=c99 -Wall -Wextra -Wpedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer

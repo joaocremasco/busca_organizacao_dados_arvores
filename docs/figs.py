@@ -107,6 +107,8 @@ def paired_t_tests(rows):
                      for rep in reps]
             if len(diffs) < 2:
                 continue
+            first_mean = statistics.mean(groups[config][(first, rep)] for rep in reps)
+            second_mean = statistics.mean(groups[config][(second, rep)] for rep in reps)
             average = statistics.mean(diffs)
             deviation = statistics.stdev(diffs)
             t_value = 0.0 if deviation == 0 and average == 0 else (
@@ -117,6 +119,9 @@ def paired_t_tests(rows):
                 p_value = float(2 * scipy_t.sf(abs(t_value), len(diffs) - 1))
             results.append({"config": config, "pair": f"{first}-{second}",
                             "repetitions": len(diffs), "mean_difference_ms": average,
+                            "first_mean_ms": first_mean, "second_mean_ms": second_mean,
+                            "difference_pct": ((first_mean - second_mean) / second_mean * 100
+                                               if second_mean != 0 else "NA"),
                             "sd_difference_ms": deviation, "t": t_value,
                             "critical_t_10": critical if len(diffs) == 10 else "NA",
                             "reject_h0": abs(t_value) > critical if len(diffs) == 10 else "NA",
@@ -142,6 +147,9 @@ def write_t_tests(path, rows):
             output.write(f"Par: {latex_escape(row['pair'])}; r={row['repetitions']}; t={row['t']:.4g}; ")
             output.write(f"t crítico={row['critical_t_10']}; rejeita H0={row['reject_h0']}\\\\\n")
             output.write(f"Diferença média={row['mean_difference_ms']:.6g} ms; ")
+            output.write(f"diferença percentual={row['difference_pct']:.3g}% "
+                         f"(referência: {row['pair'].split('-')[1]}, média="
+                         f"{row['second_mean_ms']:.6g} ms); ")
             output.write(f"desvio={row['sd_difference_ms']:.6g} ms")
             if row["p_value"] != "":
                 output.write(f"; p={row['p_value']:.6g}")
