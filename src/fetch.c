@@ -1,6 +1,8 @@
-#define _POSIX_C_SOURCE 200809L
 #include "fetch.h"
+#include "util.h"
 
+#include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 static bool append_char(char **buffer, size_t *length, size_t *capacity, int ch) {
@@ -22,7 +24,15 @@ bool fetch_record(FILE *data, uint64_t offset, char **buffer,
                   size_t *capacity, size_t *length) {
     bool quoted = false;
     int ch;
-    if (fseeko(data, (off_t)offset, SEEK_SET) != 0) return false;
+    if (offset > (uint64_t)LONG_MAX) {
+        fprintf(stderr, "Offset excede o limite LONG_MAX de fseek (%ld bytes)\n", LONG_MAX);
+        return false;
+    }
+    if (!file_seek(data, offset)) {
+        fprintf(stderr, "Falha ao posicionar a base no offset %llu\n",
+                (unsigned long long)offset);
+        return false;
+    }
     *length = 0;
     while ((ch = fgetc(data)) != EOF) {
         if (!append_char(buffer, length, capacity, ch)) return false;

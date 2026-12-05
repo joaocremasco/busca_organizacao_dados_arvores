@@ -1,16 +1,19 @@
-#define _POSIX_C_SOURCE 200809L
 #include "index_file.h"
 #include "util.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
-#define INDEX_VERSION 3U
+#define INDEX_VERSION 4U
 #define KEY_TYPE_STRING 1U
 #define CHECKSUM_BLOCK 4096U
+#define CHECKSUM_MIDDLE_BLOCKS 8U
+#define MAX_HEADER_BYTES 1048576U
+#define MAX_KEY_NAME_BYTES 65535U
+#define MAX_BASE_NAME_BYTES 4096U
 
 
 static const char *base_name(const char *path) {
@@ -36,7 +39,7 @@ static bool hash_header(FILE *file, uint64_t *hash) {
         value = hash_bytes(value, &byte, 1);
         count++;
         if (ch == '\n') break;
-        if (count > 1048576) return false;
+        if (count > MAX_HEADER_BYTES) return false;
     }
     if (ferror(file) || count == 0) return false;
     *hash = value;
@@ -45,8 +48,13 @@ static bool hash_header(FILE *file, uint64_t *hash) {
 
 static bool hash_block(FILE *file, uint64_t offset, size_t count, uint64_t *hash) {
     unsigned char buffer[CHECKSUM_BLOCK];
+    unsigned char offset_bytes[8];
     size_t read_count;
-    if (fseeko(file, (off_t)offset, SEEK_SET) != 0) return false;
+    unsigned int i;
+    if (!file_seek(file, offset)) return false;
+    for (i = 0; i < sizeof(offset_bytes); i++)
+        offset_bytes[i] = (unsigned char)(offset >> (8 * i));
+    *hash = hash_bytes(*hash, offset_bytes, sizeof(offset_bytes));
     read_count = fread(buffer, 1, count, file);
     if (read_count != count) return false;
     *hash = hash_bytes(*hash, buffer, count);
@@ -57,30 +65,54 @@ static bool data_checksum(const char *path, uint64_t size, uint64_t *checksum) {
     FILE *file = fopen(path, "rb");
     uint64_t hash;
     size_t block = size < CHECKSUM_BLOCK ? (size_t)size : CHECKSUM_BLOCK;
+    uint64_t last_offset = size - block;
+    uint64_t max_offset = last_offset;
+    uint64_t step = max_offset / (CHECKSUM_MIDDLE_BLOCKS + 1U);
+    unsigned int i;
     bool ok;
     if (file == NULL) return false;
     ok = hash_header(file, &hash) && hash_block(file, 0, block, &hash) &&
-         hash_block(file, size - block, block, &hash);
+         hash_block(file, last_offset, block, &hash);
+    if (ok && size > 3U * CHECKSUM_BLOCK) {
+        for (i = 1; ok && i <= CHECKSUM_MIDDLE_BLOCKS; i++) {
+            uint64_t offset = step * i;
+            if (offset < block || offset + block > last_offset) continue;
+            ok = hash_block(file, offset, block, &hash);
+        }
+    }
     if (fclose(file) != 0) ok = false;
     if (ok) *checksum = hash;
+    return ok;
+}
+
+static bool input_file_size(const char *path, uint64_t *size) {
+    FILE *file = fopen(path, "rb");
+    bool ok;
+    if (file == NULL) {
+        fprintf(stderr, "Não foi possível abrir a base '%s': %s\n", path,
+                strerror(errno));
+        return false;
+    }
+    ok = file_size(file, size);
+    if (!ok)
+        fprintf(stderr, "Não foi possível obter o tamanho da base por fseek/ftell "
+                        "(limite LONG_MAX: %ld bytes)\n", LONG_MAX);
+    if (fclose(file) != 0) ok = false;
     return ok;
 }
 
 bool index_file_create(INDEX_FILE *index, const char *input, const char *key,
                        TREE_KIND kind, TREE *tree, uint64_t records,
                        const TREE_STATS *stats) {
-    struct stat info;
     memset(index, 0, sizeof(*index));
     index->tree = tree;
-    if (stat(input, &info) != 0 || info.st_size < 0) {
+    if (!input_file_size(input, &index->data_size)) {
         index_file_destroy(index);
         return false;
     }
     index->key = str_dup(key);
     index->base_name = str_dup(base_name(input));
     index->kind = kind;
-    index->data_size = (uint64_t)info.st_size;
-    index->data_mtime = (int64_t)info.st_mtime;
     index->input_records = records;
     index->distinct_keys = (uint64_t)stats->distinct;
     if (index->key == NULL || index->base_name == NULL ||
@@ -99,7 +131,7 @@ static bool write_text(FILE *file, const char *text) {
 }
 
 bool index_file_save(const char *path, const INDEX_FILE *index) {
-    static const unsigned char magic[8] = {'A', 'E', 'D', '1', 'I', 'D', 'X', '2'};
+    static const unsigned char magic[8] = {'A', 'E', 'D', '1', 'I', 'D', 'X', '4'};
     FILE *file = fopen(path, "wb");
     bool ok;
     if (file == NULL) {
@@ -111,7 +143,6 @@ bool index_file_save(const char *path, const INDEX_FILE *index) {
          write_u32(file, INDEX_VERSION) && write_u32(file, (uint32_t)index->kind) &&
          write_u32(file, KEY_TYPE_STRING) && write_text(file, index->key) &&
          write_text(file, index->base_name) && write_u64(file, index->data_size) &&
-         write_u64(file, (uint64_t)index->data_mtime) &&
          write_u64(file, index->input_records) &&
          write_u64(file, index->distinct_keys) &&
          write_u64(file, index->checksum) && tree_write(file, index->tree);
@@ -136,10 +167,9 @@ static bool read_text(FILE *file, char **text, uint32_t max_length) {
 }
 
 static bool read_header(FILE *file, INDEX_FILE *index) {
-    static const unsigned char expected_magic[8] = {'A', 'E', 'D', '1', 'I', 'D', 'X', '2'};
+    static const unsigned char expected_magic[8] = {'A', 'E', 'D', '1', 'I', 'D', 'X', '4'};
     unsigned char magic[8];
     uint32_t version, kind, key_type;
-    uint64_t mtime;
     if (fread(magic, 1, sizeof(magic), file) != sizeof(magic) ||
         memcmp(magic, expected_magic, sizeof(magic)) != 0) {
         fprintf(stderr, "Índice inválido: assinatura desconhecida\n");
@@ -154,30 +184,23 @@ static bool read_header(FILE *file, INDEX_FILE *index) {
         return false;
     }
     if (!read_u32(file, &key_type) || key_type != KEY_TYPE_STRING ||
-        !read_text(file, &index->key, 65535) || !read_text(file, &index->base_name, 4096) ||
-        !read_u64(file, &index->data_size) || !read_u64(file, &mtime) ||
+        !read_text(file, &index->key, MAX_KEY_NAME_BYTES) ||
+        !read_text(file, &index->base_name, MAX_BASE_NAME_BYTES) ||
+        !read_u64(file, &index->data_size) ||
         !read_u64(file, &index->input_records)) {
         fprintf(stderr, "Índice inválido: cabeçalho truncado\n");
         return false;
     }
-    index->data_mtime = (int64_t)mtime;
     index->kind = (TREE_KIND)kind;
     return true;
 }
 
 static bool validate_data(const char *input, INDEX_FILE *index) {
-    struct stat info;
+    uint64_t data_size;
     uint64_t checksum;
-    if (stat(input, &info) != 0) {
-        fprintf(stderr, "Não foi possível abrir a base '%s': %s\n", input, strerror(errno));
-        return false;
-    }
-    if ((uint64_t)info.st_size != index->data_size) {
+    if (!input_file_size(input, &data_size)) return false;
+    if (data_size != index->data_size) {
         fprintf(stderr, "Índice incompatível: tamanho da base diferente\n");
-        return false;
-    }
-    if ((int64_t)info.st_mtime != index->data_mtime) {
-        fprintf(stderr, "Índice incompatível: data de modificação diferente\n");
         return false;
     }
     if (strcmp(base_name(input), index->base_name) != 0) {

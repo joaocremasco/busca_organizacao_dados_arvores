@@ -1,8 +1,8 @@
-#define _POSIX_C_SOURCE 200809L
 #include "reader.h"
 #include "util.h"
 
 #include <stdio.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -209,13 +209,17 @@ void reader_close(READER **reader) {
 READER_STATUS reader_next(READER *reader, char ***fields, size_t *field_count,
                           uint64_t *offset) {
     int status;
-    off_t start;
+    long start;
     size_t count;
     if (reader == NULL || fields == NULL || field_count == NULL || offset == NULL)
         return READER_ERROR;
     for (;;) {
-        start = ftello(reader->file);
-        if (start < 0) return READER_ERROR;
+        start = ftell(reader->file);
+        if (start < 0) {
+            snprintf(reader->error, sizeof(reader->error),
+                     "Não foi possível obter o offset (limite LONG_MAX: %ld bytes)", LONG_MAX);
+            return READER_ERROR;
+        }
         status = read_line(reader);
         if (status == 0) return READER_EOF;
         if (status < 0) return READER_ERROR;

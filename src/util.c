@@ -1,6 +1,6 @@
-#define _POSIX_C_SOURCE 200809L
 #include "util.h"
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -52,12 +52,30 @@ bool read_u64(FILE *file, uint64_t *value) {
     return true;
 }
 
-bool file_remaining(FILE *file, uint64_t *remaining) {
-    off_t current = ftello(file);
-    off_t end;
-    if (current < 0 || fseeko(file, 0, SEEK_END) != 0) return false;
-    end = ftello(file);
-    if (end < current || fseeko(file, current, SEEK_SET) != 0) return false;
-    *remaining = (uint64_t)(end - current);
+bool file_size(FILE *file, uint64_t *size) {
+    long current;
+    long end;
+    if (file == NULL || size == NULL) return false;
+    current = ftell(file);
+    if (current < 0 || fseek(file, 0, SEEK_END) != 0) return false;
+    end = ftell(file);
+    if (end < 0 || fseek(file, current, SEEK_SET) != 0) return false;
+    *size = (uint64_t)end;
     return true;
+}
+
+bool file_remaining(FILE *file, uint64_t *remaining) {
+    long current;
+    uint64_t size;
+    if (file == NULL || remaining == NULL) return false;
+    current = ftell(file);
+    if (current < 0 || !file_size(file, &size) || size < (uint64_t)current)
+        return false;
+    *remaining = size - (uint64_t)current;
+    return true;
+}
+
+bool file_seek(FILE *file, uint64_t offset) {
+    if (file == NULL || offset > (uint64_t)LONG_MAX) return false;
+    return fseek(file, (long)offset, SEEK_SET) == 0;
 }

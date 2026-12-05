@@ -132,6 +132,39 @@ cp "$ROOT/tests/dados/complex.csv" "$WORK/changed.csv"
     fail "índice incompatível foi aceito"
 grep -q 'Índice incompatível' "$WORK/invalid.err" || fail "erro de incompatibilidade não foi explicado"
 
+python3 - "$WORK/same-size.csv" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+with path.open("wb") as output:
+    output.write(b"id,value\n")
+    for i in range(1000):
+        output.write(f"{i:06d},{'x' * 500}\n".encode())
+PY
+"$BIN" --mode index --reader nasa --input "$WORK/same-size.csv" \
+    --tree avl --key id --index "$WORK/same-size.idx" --limit 0 >/dev/null
+python3 - "$WORK/same-size.csv" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+data = bytearray(path.read_bytes())
+size = len(data)
+sample_start = ((size - 4096) // 9) * 4
+changed_at = data.find(b"x", sample_start, sample_start + 4096)
+assert changed_at >= 0
+data[changed_at] = ord("y")
+path.write_bytes(data)
+assert len(path.read_bytes()) == size
+PY
+"$BIN" --mode search --reader nasa --input "$WORK/same-size.csv" \
+    --index "$WORK/same-size.idx" --query "$WORK/missing.query" \
+    --output "$WORK/same-size.out" >"$WORK/same-size.metrics" 2>"$WORK/same-size.err" &&
+    fail "alteração no meio da base com tamanho igual não foi detectada"
+grep -q 'Índice incompatível' "$WORK/same-size.err" ||
+    fail "alteração de mesmo tamanho não foi explicada como incompatibilidade"
+
 if command -v valgrind >/dev/null 2>&1 && [ "${SKIP_VALGRIND:-0}" != 1 ]; then
     valgrind --quiet --leak-check=full --error-exitcode=99 "$BIN" \
         --mode index --reader nasa --input "$ROOT/tests/dados/complex.csv" \

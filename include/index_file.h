@@ -12,7 +12,6 @@ typedef struct {
     TREE_KIND kind;
     TREE *tree;
     uint64_t data_size;
-    int64_t data_mtime;
     uint64_t input_records;
     uint64_t checksum;
     uint64_t distinct_keys;
