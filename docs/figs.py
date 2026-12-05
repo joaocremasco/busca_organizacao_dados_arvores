@@ -124,7 +124,13 @@ def paired_t_tests(rows):
         if value is not None:
             groups[config][(row["tree"], int(row["repetition"]))] = value
     configs = sorted(groups)
-    selected = sorted(set((configs[0], configs[-1]))) if len(configs) >= 2 else configs
+    selected = [configs[0], configs[-1]] if len(configs) >= 2 else list(configs)
+    appid_configs = [config for config in configs
+                     if config[0] == "games" and config[2] == "simple" and
+                     config[3] == "AppID" and config[4] == "1000"]
+    if appid_configs:
+        selected.append(max(appid_configs, key=lambda config: int(config[1])))
+    selected = sorted(set(selected))
     result = []
     for config in selected:
         for first, second in (("abb", "avl"), ("avl", "rubro_negra")):
@@ -395,6 +401,8 @@ def tree_comparison_table(build, search, out):
 
 def statistical_table(tests, out):
     rows = []
+    configurations = sorted({(row["dataset"], row["size"], row["key"], row["query_count"])
+                            for row in tests})
     for row in tests:
         rows.append([row["dataset"], row["size"], row["search_type"],
                      latex_escape(row["key"]), row["query_count"], latex_escape(row["pair"]),
@@ -407,8 +415,10 @@ def statistical_table(tests, out):
                      fmt_mean(row["critical_t"], 3) if isinstance(row["critical_t"], float)
                      else row["critical_t"], fmt_mean(row["p_value"], 4),
                      "Sim" if row["reject_h0"] is True else "Não"])
+    config_caption = "; ".join(f"{dataset}, N={size}, {latex_escape(key)}, Q={query}"
+                               for dataset, size, key, query in configurations)
     render_table(out / "tabela_testes_pareados.tex",
-                 "Teste t pareado — bases, tamanhos, chaves e consultas por linha; médias e diferenças em ms; "
+                 "Teste t pareado — " + config_caption + "; médias e diferenças em ms; "
                  "diferença percentual referida ao segundo método; significância de 5\\%.", "tab:paired-t",
                  ["Base", "$N$", "Busca", "Chave(s)", "$Q$", "Par", "$r$",
                   "Média A", "Média B", "$\\Delta$ ms", "$\\Delta$\\%", "$s_d$", "$t$", "$t_c$", "$p$", "Rejeita $H_0$"], rows,
