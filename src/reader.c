@@ -2,7 +2,6 @@
 #include "util.h"
 
 #include <stdio.h>
-#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -214,14 +213,15 @@ READER_STATUS reader_next(READER *reader, char ***fields, size_t *field_count,
                           uint64_t *offset) {
     int status;
     long start;
+    long position;
     size_t count;
     if (reader == NULL || fields == NULL || field_count == NULL || offset == NULL)
         return READER_ERROR;
     for (;;) {
         start = ftell(reader->file);
-        if (start < 0) {
+        if (start < 0 || !offset_to_long((uint64_t)start, &position)) {
             snprintf(reader->error, sizeof(reader->error),
-                     "Não foi possível obter o offset (limite LONG_MAX: %ld bytes)", LONG_MAX);
+                     "Offset não representável como long para fseek");
             return READER_ERROR;
         }
         status = read_line(reader);
@@ -236,7 +236,7 @@ READER_STATUS reader_next(READER *reader, char ***fields, size_t *field_count,
     }
     *fields = reader->fields;
     *field_count = count;
-    *offset = (uint64_t)start;
+    *offset = (uint64_t)position;
     return READER_OK;
 }
 

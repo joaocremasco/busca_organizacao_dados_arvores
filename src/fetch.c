@@ -1,7 +1,6 @@
 #include "fetch.h"
 #include "util.h"
 
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -26,11 +25,12 @@ bool fetch_record(FILE *data, uint64_t offset, char **buffer,
                   size_t *capacity, size_t *length) {
     bool quoted = false;
     int ch;
-    if (offset > (uint64_t)LONG_MAX) {
-        fprintf(stderr, "Offset excede o limite LONG_MAX de fseek (%ld bytes)\n", LONG_MAX);
+    long position;
+    if (!offset_to_long(offset, &position)) {
+        fprintf(stderr, "Offset não representável como long para fseek\n");
         return false;
     }
-    if (!file_seek(data, offset)) {
+    if (data == NULL || fseek(data, position, SEEK_SET) != 0) {
         fprintf(stderr, "Falha ao posicionar a base no offset %llu\n",
                 (unsigned long long)offset);
         return false;

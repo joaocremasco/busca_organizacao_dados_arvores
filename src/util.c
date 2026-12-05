@@ -75,7 +75,14 @@ bool file_remaining(FILE *file, uint64_t *remaining) {
     return true;
 }
 
+bool offset_to_long(uint64_t offset, long *converted) {
+    if (converted == NULL || offset > (uint64_t)LONG_MAX) return false;
+    *converted = (long)offset;
+    return true;
+}
+
 bool file_seek(FILE *file, uint64_t offset) {
-    if (file == NULL || offset > (uint64_t)LONG_MAX) return false;
-    return fseek(file, (long)offset, SEEK_SET) == 0;
+    long position;
+    if (file == NULL || !offset_to_long(offset, &position)) return false;
+    return fseek(file, position, SEEK_SET) == 0;
 }

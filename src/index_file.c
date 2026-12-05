@@ -2,7 +2,6 @@
 #include "util.h"
 
 #include <errno.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -88,15 +87,21 @@ static bool data_checksum(const char *path, uint64_t size, uint64_t *checksum) {
 static bool input_file_size(const char *path, uint64_t *size) {
     FILE *file = fopen(path, "rb");
     bool ok;
+    long file_end;
     if (file == NULL) {
         fprintf(stderr, "Não foi possível abrir a base '%s': %s\n", path,
                 strerror(errno));
         return false;
     }
     ok = file_size(file, size);
-    if (!ok)
+    if (!ok) {
         fprintf(stderr, "Não foi possível obter o tamanho da base por fseek/ftell "
-                        "(limite LONG_MAX: %ld bytes)\n", LONG_MAX);
+                        "(limite de long para fseek)\n");
+    } else if (!offset_to_long(*size, &file_end)) {
+        fprintf(stderr, "Offset não representável como long para fseek\n");
+        ok = false;
+    }
+    (void)file_end;
     if (fclose(file) != 0) ok = false;
     return ok;
 }

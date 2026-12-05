@@ -19,6 +19,8 @@ bool read_u64(FILE *file, uint64_t *value);
 bool file_size(FILE *file, uint64_t *size);
 /* Devolve os bytes restantes sem alterar a posição atual; false indica posição ou argumentos inválidos. */
 bool file_remaining(FILE *file, uint64_t *remaining);
+/* Converte o offset se ele couber em long; false indica ponteiro nulo ou valor acima de LONG_MAX. */
+bool offset_to_long(uint64_t offset, long *converted);
 /* Posiciona o arquivo no offset absoluto; false indica offset acima de LONG_MAX ou falha de fseek. */
 bool file_seek(FILE *file, uint64_t offset);
 
