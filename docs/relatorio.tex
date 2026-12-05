@@ -40,9 +40,25 @@ O índice usa a assinatura \texttt{AED1IDX4}. Inteiros de 32 e 64 bits são seri
 A altura é contada em nós: árvore vazia tem altura zero e folha, um. Rotações duplas contam duas rotações elementares; recolors contam apenas mudanças efetivas. \texttt{SEARCH\_MS} mede chamadas às árvores; \texttt{LOAD\_INDEX\_MS}, \texttt{FETCH\_MS} e \texttt{WRITE\_MS} separam carga, leitura por offset e gravação. O relógio \texttt{clock()} mede tempo de CPU. O acesso usa \texttt{fseek}/\texttt{ftell}; assim, o limite de offset depende da largura de \texttt{long}.
 
 \section{Complexidade}
-Se $D$ é o número de chaves distintas, uma operação na ABB custa $O(h)$, onde $h$ é a altura; no caso médio de entrada sem ordem, espera-se $O(\log D)$, mas uma sequência ordenada pode produzir $O(D)$ por operação. AVL e rubro-negra limitam a altura a $O(\log D)$. Construir as árvores custa $O(N\log D)$ em condições balanceadas e a ABB pode chegar a $O(ND)$, ou $O(N^2)$ quando todas as chaves são distintas.
+Se $D$ é o número de chaves distintas, o custo de inserção e busca depende da altura. A tabela resume o caso médio e o pior caso por operação.
 
-Chaves repetidas não criam nós nem rotações; anexar offsets custa $O(1)$ amortizado após localizar o nó. Para $Q$ chaves consultadas, as buscas custam $O(Qh)$. A união, ordenação e deduplicação dos $M$ offsets custa $O(M\log M)$ no pior caso. Em seguida, o programa reposiciona o arquivo para ler os registros únicos.
+\begin{table}[H]
+\centering
+\small
+\caption{Complexidade assintótica por operação — base: não se aplica; tamanho: $D$ chaves distintas; chave: comparação textual; unidade: operações.}
+\label{tab:complexity}
+\begin{tabular}{lcccc}
+\toprule
+Árvore & Inserção média & Inserção pior & Busca média & Busca pior \\
+\midrule
+ABB & $O(\log D)$ & $O(D)$ & $O(\log D)$ & $O(D)$ \\
+AVL & $O(\log D)$ & $O(\log D)$ & $O(\log D)$ & $O(\log D)$ \\
+Rubro-negra & $O(\log D)$ & $O(\log D)$ & $O(\log D)$ & $O(\log D)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chaves repetidas não criam nós nem rotações extras; anexar o offset custa $O(1)$ amortizado após localizar a chave. A união, ordenação e deduplicação dos offsets antecedem a leitura: cada registro único exige busca por offset e leitura no arquivo, cujo custo também depende dos bytes recuperados.
 
 \section{Protocolo experimental}
 Os experimentos usam as bases locais do Projeto 1, amostras reservoir com semente fixa e a base integral. Cada configuração usa dez repetições, com a ordem das árvores alternada. A busca simples testa lotes de 1, 10, 100 e 1000 chaves; a complexa testa 10, 100 e 1000 chaves em duas colunas. Os mesmos registros e consultas são usados nas três árvores, e os arquivos de saída são comparados por MD5.
