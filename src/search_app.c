@@ -112,6 +112,7 @@ static bool merge_results(QUERY_RESULT *results, size_t count,
         }
         *matched += (uint64_t)results[i].matches.count;
         size_t j;
+        /* Consultas diferentes podem apontar ao mesmo registro; a união é por offset. */
         for (j = 0; j < results[i].matches.count; j++) {
             if (!offset_set_add(offsets, results[i].matches.items[j])) {
                 return false;

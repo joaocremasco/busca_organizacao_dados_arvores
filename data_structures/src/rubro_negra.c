@@ -4,9 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef enum { BLACK = 0, RED = 1 } RB_COLOR;
+
 typedef struct rb_node {
     ITEM entry;
-    bool red;
+    RB_COLOR color;
     struct rb_node *parent, *left, *right;
 } RB_NODE;
 
@@ -16,10 +18,10 @@ struct rb_tree {
     uint64_t comparisons, rotations, recolors;
 };
 
-static bool is_red(const RB_NODE *node) { return node != NULL && node->red; }
-static void set_color(RB_TREE *tree, RB_NODE *node, bool red) {
-    if (node != NULL && node->red != red) {
-        node->red = red;
+static bool is_red(const RB_NODE *node) { return node != NULL && node->color == RED; }
+static void set_color(RB_TREE *tree, RB_NODE *node, RB_COLOR color) {
+    if (node != NULL && node->color != color) {
+        node->color = color;
         tree->recolors++;
     }
 }
@@ -73,9 +75,9 @@ static RB_NODE *repair_left(RB_TREE *tree, RB_NODE *node) {
     RB_NODE *grandparent = parent->parent;
     RB_NODE *uncle = grandparent->right;
     if (is_red(uncle)) {
-        set_color(tree, parent, false);
-        set_color(tree, uncle, false);
-        set_color(tree, grandparent, true);
+        set_color(tree, parent, BLACK);
+        set_color(tree, uncle, BLACK);
+        set_color(tree, grandparent, RED);
         return grandparent;
     }
     if (node == parent->right) {
@@ -84,8 +86,8 @@ static RB_NODE *repair_left(RB_TREE *tree, RB_NODE *node) {
         parent = node->parent;
         grandparent = parent->parent;
     }
-    set_color(tree, parent, false);
-    set_color(tree, grandparent, true);
+    set_color(tree, parent, BLACK);
+    set_color(tree, grandparent, RED);
     rotate_right(tree, grandparent);
     return node;
 }
@@ -95,9 +97,9 @@ static RB_NODE *repair_right(RB_TREE *tree, RB_NODE *node) {
     RB_NODE *grandparent = parent->parent;
     RB_NODE *uncle = grandparent->left;
     if (is_red(uncle)) {
-        set_color(tree, parent, false);
-        set_color(tree, uncle, false);
-        set_color(tree, grandparent, true);
+        set_color(tree, parent, BLACK);
+        set_color(tree, uncle, BLACK);
+        set_color(tree, grandparent, RED);
         return grandparent;
     }
     if (node == parent->left) {
@@ -106,8 +108,8 @@ static RB_NODE *repair_right(RB_TREE *tree, RB_NODE *node) {
         parent = node->parent;
         grandparent = parent->parent;
     }
-    set_color(tree, parent, false);
-    set_color(tree, grandparent, true);
+    set_color(tree, parent, BLACK);
+    set_color(tree, grandparent, RED);
     rotate_left(tree, grandparent);
     return node;
 }
@@ -119,7 +121,7 @@ static void repair_after_insert(RB_TREE *tree, RB_NODE *node) {
         else
             node = repair_right(tree, node);
     }
-    set_color(tree, tree->root, false);
+    set_color(tree, tree->root, BLACK);
 }
 
 static size_t rb_height(const RB_NODE *node) {
@@ -146,7 +148,7 @@ bool rb_insert(RB_TREE *tree, const char *key, uint64_t offset) {
         free(created);
         return false;
     }
-    created->red = true;
+    created->color = RED;
     created->parent = parent;
     if (parent == NULL) tree->root = created;
     else if (last_comparison < 0) parent->left = created;
@@ -193,7 +195,7 @@ static bool write_node(FILE *file, const RB_NODE *node) {
     uint8_t present = node != NULL;
     if (fwrite(&present, sizeof(present), 1, file) != 1) return false;
     if (node == NULL) return true;
-    uint8_t color = node->red ? 1 : 0;
+    uint8_t color = (uint8_t)node->color;
     return item_write(file, &node->entry) &&
         fwrite(&color, sizeof(color), 1, file) == 1 &&
         write_node(file, node->left) && write_node(file, node->right);
@@ -217,14 +219,15 @@ static RB_NODE *read_node(FILE *file, RB_NODE *parent, size_t *count,
     RB_NODE *node = calloc(1, sizeof(*node));
     uint8_t color;
     if (node == NULL || !item_read(file, &node->entry, data_size, record_count) ||
-        fread(&color, sizeof(color), 1, file) != 1 || color > 1) {
+        fread(&color, sizeof(color), 1, file) != 1 || color > (uint8_t)RED) {
         if (node != NULL) item_destroy(&node->entry);
         free(node);
         *ok = false;
         return NULL;
     }
-    node->red = color != 0;
+    node->color = (RB_COLOR)color;
     node->parent = parent;
+    /* Limites herdados rejeitam chaves que violam a ordem fora do pai imediato. */
     if ((lower != NULL && strcmp(node->entry.key, lower) <= 0) ||
         (upper != NULL && strcmp(node->entry.key, upper) >= 0)) {
         destroy_node(node);
@@ -244,12 +247,13 @@ static RB_NODE *read_node(FILE *file, RB_NODE *parent, size_t *count,
         destroy_node(node);
         return NULL;
     }
-    if (left_black != right_black || (node->red && (is_red(node->left) || is_red(node->right)))) {
+    if (left_black != right_black ||
+        (node->color == RED && (is_red(node->left) || is_red(node->right)))) {
         destroy_node(node);
         *ok = false;
         return NULL;
     }
-    *black_height = left_black + (node->red ? 0 : 1);
+    *black_height = left_black + (node->color == BLACK);
     (*count)++;
     return node;
 }

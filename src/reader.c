@@ -6,6 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define READER_ERROR_BUFFER_SIZE 256U
+#define READER_INITIAL_LINE_CAPACITY 128U
+#define READER_INITIAL_FIELDS_CAPACITY 8U
+
 struct reader {
     FILE *file;
     char *reader_name;
@@ -17,12 +21,12 @@ struct reader {
     char **fields;
     size_t fields_capacity;
     size_t line_length;
-    char error[256];
+    char error[READER_ERROR_BUFFER_SIZE];
 };
 
 static bool grow_buffer(char **buffer, size_t *capacity, size_t needed) {
     char *grown;
-    size_t next = *capacity == 0 ? 128 : *capacity;
+    size_t next = *capacity == 0 ? READER_INITIAL_LINE_CAPACITY : *capacity;
     while (next < needed) {
         if (next > (size_t)-1 / 2) return false;
         next *= 2;
@@ -103,7 +107,7 @@ static char detect_delimiter(const char *line) {
 
 static bool fields_reserve(READER *reader, size_t needed) {
     char **grown;
-    size_t next = reader->fields_capacity == 0 ? 8 : reader->fields_capacity;
+    size_t next = reader->fields_capacity == 0 ? READER_INITIAL_FIELDS_CAPACITY : reader->fields_capacity;
     while (next < needed) next *= 2;
     if (next == reader->fields_capacity) return true;
     grown = realloc(reader->fields, next * sizeof(*grown));

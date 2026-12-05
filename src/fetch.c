@@ -5,11 +5,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define FETCH_INITIAL_BUFFER_CAPACITY 256U
+
 static bool append_char(char **buffer, size_t *length, size_t *capacity, int ch) {
     char *grown;
     size_t next;
     if (*length + 1 >= *capacity) {
-        next = *capacity == 0 ? 256 : *capacity * 2;
+        next = *capacity == 0 ? FETCH_INITIAL_BUFFER_CAPACITY : *capacity * 2;
         if (next <= *capacity) return false;
         grown = realloc(*buffer, next);
         if (grown == NULL) return false;

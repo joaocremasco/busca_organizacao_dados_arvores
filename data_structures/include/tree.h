@@ -28,7 +28,7 @@ TREE *tree_create(TREE_KIND kind);
 void tree_destroy(TREE **tree);
 /* Insere a associação ou acrescenta um offset à chave; false indica argumentos inválidos ou falta de memória. */
 bool tree_insert(TREE *tree, const char *key, uint64_t offset);
-/* Devolve offsets emprestados da árvore; false indica chave ausente ou argumentos inválidos. */
+/* Devolve offsets emprestados, válidos até mutação ou destruição; false indica chave ausente ou argumentos inválidos. */
 bool tree_find(const TREE *tree, const char *key, TREE_OFFSETS *result,
                uint64_t *comparisons);
 /* Devolve estatísticas atuais; uma árvore nula produz valores zero. */

@@ -180,6 +180,7 @@ static AVL_NODE *read_node(FILE *file, size_t *count, bool *ok,
         return NULL;
     }
     node->height = (int32_t)stored_height;
+    /* Limites herdados rejeitam chaves que violam a ordem fora do pai imediato. */
     if ((lower != NULL && strcmp(node->entry.key, lower) <= 0) ||
         (upper != NULL && strcmp(node->entry.key, upper) >= 0)) {
         destroy_node(node);

@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define ABB_ARRAY_INITIAL_CAPACITY 32U
+
 typedef struct abb_node {
     ITEM entry;
     struct abb_node *left;
@@ -27,33 +29,23 @@ typedef struct {
     const char *upper;
 } READ_SLOT;
 
-static bool slot_push(READ_SLOT **items, size_t *count, size_t *capacity,
-                      READ_SLOT value) {
-    READ_SLOT *grown;
+static bool array_push(void **items, size_t *count, size_t *capacity,
+                       size_t element_size, const void *value) {
     size_t next;
     if (*count == *capacity) {
-        next = *capacity == 0 ? 32 : *capacity * 2;
-        grown = realloc(*items, next * sizeof(*grown));
+        if (*capacity == 0) next = ABB_ARRAY_INITIAL_CAPACITY;
+        else {
+            if (*capacity > (size_t)-1 / 2) return false;
+            next = *capacity * 2;
+        }
+        if (element_size == 0 || next > (size_t)-1 / element_size) return false;
+        void *grown = realloc(*items, next * element_size);
         if (grown == NULL) return false;
         *items = grown;
         *capacity = next;
     }
-    (*items)[(*count)++] = value;
-    return true;
-}
-
-static bool node_push(ABB_NODE ***items, size_t *count, size_t *capacity,
-                      ABB_NODE *value) {
-    ABB_NODE **grown;
-    size_t next;
-    if (*count == *capacity) {
-        next = *capacity == 0 ? 32 : *capacity * 2;
-        grown = realloc(*items, next * sizeof(**items));
-        if (grown == NULL) return false;
-        *items = grown;
-        *capacity = next;
-    }
-    (*items)[(*count)++] = value;
+    memcpy((char *)*items + *count * element_size, value, element_size);
+    (*count)++;
     return true;
 }
 
@@ -62,6 +54,7 @@ static void destroy_nodes(ABB_NODE *root) {
     ABB_NODE *next;
     while (root != NULL) {
         if (root->left != NULL) {
+            /* Vira os links à esquerda numa espinha à direita para evitar recursão numa ABB degenerada. */
             left = root->left;
             root->left = left->right;
             left->right = root;
@@ -138,7 +131,7 @@ static size_t abb_height(const ABB_NODE *root) {
     HEIGHT_ITEM *items = NULL;
     size_t count = 0, capacity = 0, height = 0;
     if (root == NULL) return 0;
-    capacity = 32;
+    capacity = ABB_ARRAY_INITIAL_CAPACITY;
     items = malloc(capacity * sizeof(*items));
     if (items == NULL) return 0;
     items[count++] = (HEIGHT_ITEM){(ABB_NODE *)root, 1};
@@ -178,17 +171,20 @@ TREE_STATS abb_stats(const ABB *abb) {
 }
 
 static bool write_nodes(FILE *file, const ABB_NODE *root) {
-    ABB_NODE **items = NULL;
+    void *items = NULL;
+    ABB_NODE *initial = (ABB_NODE *)root;
     size_t count = 0, capacity = 0;
-    bool ok = node_push(&items, &count, &capacity, (ABB_NODE *)root);
+    bool ok = array_push(&items, &count, &capacity, sizeof(initial), &initial);
     while (ok && count != 0) {
-        ABB_NODE *node = items[--count];
+        ABB_NODE *node = ((ABB_NODE **)items)[--count];
         uint8_t present = node == NULL ? 0 : 1;
         ok = fwrite(&present, sizeof(present), 1, file) == 1;
         if (ok && node != NULL) {
+            ABB_NODE *right = node->right;
+            ABB_NODE *left = node->left;
             ok = item_write(file, &node->entry) &&
-                 node_push(&items, &count, &capacity, node->right) &&
-                 node_push(&items, &count, &capacity, node->left);
+                 array_push(&items, &count, &capacity, sizeof(right), &right) &&
+                 array_push(&items, &count, &capacity, sizeof(left), &left);
         }
     }
     free(items);
@@ -201,12 +197,12 @@ bool abb_write(FILE *file, const ABB *abb) {
 
 static bool read_nodes(FILE *file, ABB *abb, uint64_t data_size,
                        uint64_t *record_count) {
-    READ_SLOT *slots = NULL;
+    void *slots = NULL;
     size_t count = 0, capacity = 0;
     READ_SLOT root_slot = {&abb->root, NULL, NULL};
-    bool ok = slot_push(&slots, &count, &capacity, root_slot);
+    bool ok = array_push(&slots, &count, &capacity, sizeof(root_slot), &root_slot);
     while (ok && count != 0) {
-        READ_SLOT current = slots[--count];
+        READ_SLOT current = ((READ_SLOT *)slots)[--count];
         ABB_NODE **slot = current.slot;
         uint8_t present;
         if (fread(&present, sizeof(present), 1, file) != 1 || present > 1) {
@@ -219,6 +215,7 @@ static bool read_nodes(FILE *file, ABB *abb, uint64_t data_size,
                 free(*slot);
                 *slot = NULL;
                 ok = false;
+                /* Os limites herdados garantem a ordem global, não só a relação pai-filho. */
             } else if ((current.lower != NULL &&
                         strcmp((*slot)->entry.key, current.lower) <= 0) ||
                        (current.upper != NULL &&
@@ -228,8 +225,8 @@ static bool read_nodes(FILE *file, ABB *abb, uint64_t data_size,
                 abb->distinct++;
                 READ_SLOT right = {&(*slot)->right, (*slot)->entry.key, current.upper};
                 READ_SLOT left = {&(*slot)->left, current.lower, (*slot)->entry.key};
-                ok = slot_push(&slots, &count, &capacity, right) &&
-                     slot_push(&slots, &count, &capacity, left);
+                ok = array_push(&slots, &count, &capacity, sizeof(right), &right) &&
+                     array_push(&slots, &count, &capacity, sizeof(left), &left);
             }
         }
     }

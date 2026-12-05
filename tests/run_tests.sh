@@ -12,6 +12,9 @@ fail() {
     exit 1
 }
 
+VALGRIND_ERROR_EXIT_CODE=99
+CHECKSUM_BLOCK_SIZE=4096
+
 python3 - "$ROOT/tests/dados/complex.csv" "$WORK" <<'PY'
 from pathlib import Path
 import sys
@@ -144,15 +147,16 @@ with path.open("wb") as output:
 PY
 "$BIN" --mode index --reader nasa --input "$WORK/same-size.csv" \
     --tree avl --key id --index "$WORK/same-size.idx" --limit 0 >/dev/null
-python3 - "$WORK/same-size.csv" <<'PY'
+python3 - "$WORK/same-size.csv" "$CHECKSUM_BLOCK_SIZE" <<'PY'
 from pathlib import Path
 import sys
 
 path = Path(sys.argv[1])
 data = bytearray(path.read_bytes())
 size = len(data)
-sample_start = ((size - 4096) // 9) * 4
-changed_at = data.find(b"x", sample_start, sample_start + 4096)
+block_size = int(sys.argv[2])
+sample_start = ((size - block_size) // 9) * 4
+changed_at = data.find(b"x", sample_start, sample_start + block_size)
 assert changed_at >= 0
 data[changed_at] = ord("y")
 path.write_bytes(data)
@@ -166,10 +170,10 @@ grep -q 'Índice incompatível' "$WORK/same-size.err" ||
     fail "alteração de mesmo tamanho não foi explicada como incompatibilidade"
 
 if command -v valgrind >/dev/null 2>&1 && [ "${SKIP_VALGRIND:-0}" != 1 ]; then
-    valgrind --quiet --leak-check=full --error-exitcode=99 "$BIN" \
+    valgrind --quiet --leak-check=full --error-exitcode="$VALGRIND_ERROR_EXIT_CODE" "$BIN" \
         --mode index --reader nasa --input "$ROOT/tests/dados/complex.csv" \
         --tree avl --key group --index "$WORK/vg.idx" --limit 0 >/dev/null
-    valgrind --quiet --leak-check=full --error-exitcode=99 "$BIN" \
+    valgrind --quiet --leak-check=full --error-exitcode="$VALGRIND_ERROR_EXIT_CODE" "$BIN" \
         --mode search --reader nasa --input "$ROOT/tests/dados/complex.csv" \
         --index "$WORK/vg.idx" --query "$WORK/simple.query" \
         --output "$WORK/vg.csv" >/dev/null

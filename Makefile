@@ -17,7 +17,7 @@ test: trabalho $(BUILD)/test_roundtrip
 asan: trabalho_asan
 
 asan-test: trabalho_asan $(BUILD)/test_roundtrip_asan
-	ASAN_OPTIONS=detect_leaks=0 BINARY=./trabalho_asan ROUNDTRIP=./$(BUILD)/test_roundtrip_asan SKIP_VALGRIND=1 ./tests/run_tests.sh
+	ASAN_OPTIONS=detect_leaks=1 BINARY=./trabalho_asan ROUNDTRIP=./$(BUILD)/test_roundtrip_asan SKIP_VALGRIND=1 ./tests/run_tests.sh
 
 trabalho: $(OBJECTS)
 	$(CC) $(CFLAGS) $(OBJECTS) -o $@

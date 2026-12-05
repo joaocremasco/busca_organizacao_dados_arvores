@@ -5,6 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define QUERY_INITIAL_CAPACITY 16U
+#define QUERY_LINE_CAPACITY 65536U
+
 static bool query_append(QUERY_LIST *queries, const char *column, const char *key) {
     QUERY *grown;
     QUERY query;
@@ -17,7 +20,7 @@ static bool query_append(QUERY_LIST *queries, const char *column, const char *ke
         return false;
     }
     if (queries->count == queries->capacity) {
-        capacity = queries->capacity == 0 ? 16 : queries->capacity * 2;
+        capacity = queries->capacity == 0 ? QUERY_INITIAL_CAPACITY : queries->capacity * 2;
         grown = realloc(queries->items, capacity * sizeof(*grown));
         if (grown == NULL) {
             free(query.column);
@@ -42,7 +45,7 @@ static bool parse_query_line(char *line, QUERY_LIST *queries) {
 
 bool query_read_file(const char *path, QUERY_LIST *queries, size_t *bad_line) {
     FILE *file = fopen(path, "r");
-    char line[65536];
+    char line[QUERY_LINE_CAPACITY];
     size_t line_number = 0;
     if (file == NULL) return false;
     while (fgets(line, sizeof(line), file) != NULL) {
