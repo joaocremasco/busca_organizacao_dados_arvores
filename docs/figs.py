@@ -248,7 +248,7 @@ def search_tables(build, search, out):
                     comparisons = find_metric(search, **criteria, metric="SEARCH_COMPARISONS")
                     matched = find_metric(search, **criteria, metric="MATCHED_OFFSETS")
                     exported = find_metric(search, **criteria, metric="OUTPUT_RECORDS")
-                    rows.append([latex_escape(key), str(count), latex_escape(tree), fmt_pair(ms),
+                    rows.append([latex_escape(key), str(count), latex_escape(tree), fmt_pair(ms, 4),
                                  fmt_count(comparisons["mean"]), fmt_count(matched["mean"]),
                                  fmt_count(exported["mean"])])
         render_table(out / f"tabela_busca_simples_{dataset}.tex",
@@ -270,7 +270,7 @@ def search_tables(build, search, out):
                 matched = find_metric(search, **criteria, metric="MATCHED_OFFSETS")
                 exported = find_metric(search, **criteria, metric="OUTPUT_RECORDS")
                 rows.append([dataset, latex_escape(key), str(count), latex_escape(tree),
-                             fmt_pair(ms), fmt_count(comparisons["mean"]),
+                             fmt_pair(ms, 4), fmt_count(comparisons["mean"]),
                              fmt_count(matched["mean"]), fmt_count(exported["mean"])])
     render_table(out / "tabela_busca_complexa.tex",
                  "Busca complexa — asteroids (year+on\\_sentry\\_list) e games (Genres+Release date), N=10000; "
@@ -290,7 +290,7 @@ def search_tables(build, search, out):
             metrics = [find_metric(search, **criteria, metric=name)
                        for name in ("LOAD_INDEX_MS", "FETCH_MS", "WRITE_MS", "TOTAL_MS")]
             rows.append([dataset, search_type, latex_escape(key), latex_escape(tree)] +
-                        [fmt_pair(metric) for metric in metrics])
+                        [fmt_pair(metric, 4) for metric in metrics])
     render_table(out / "tabela_custo_arquivo.tex",
                  "Custo de arquivo — N=10000 e Q=1000; bases, modalidade e chaves por linha; "
                  "tempos em ms (média $\\pm$ desvio padrão).", "tab:file-cost",
@@ -299,52 +299,98 @@ def search_tables(build, search, out):
 
 
 def tree_comparison_table(build, search, out):
+    """Gera quadro por situação, com resultados comparáveis e unidades explícitas."""
+    def b(size, key, tree, metric):
+        return find_metric(build, dataset="asteroids", size=str(size), key=key,
+                           tree=tree, metric=metric)
+
+    def s(kind, key, q, tree, metric):
+        return find_metric(search, dataset="asteroids", size="10000", search_type=kind,
+                           key=key, query_count=str(q), tree=tree, metric=metric)
+
+    def cell(*items):
+        return r"\shortstack[l]{" + r"\\".join(items) + "}"
+
+    def timing_text(measures):
+        display = {"abb": "ABB", "avl": "AVL", "rubro_negra": "rubro-negra"}
+        order = sorted(measures, key=lambda t: measures[t]["mean"])
+        a, z = order[:2]
+        x, y = measures[a], measures[z]
+        all_tied = all(abs(measures[left]["mean"] - measures[right]["mean"]) <=
+                       max(measures[left]["stddev"], measures[right]["stddev"])
+                       for i, left in enumerate(measures) for right in list(measures)[i+1:])
+        if all_tied:
+            return ("empate dentro da variabilidade: " + display[a] + " " + fmt_pair(x) +
+                    " ms; " + display[z] + " " + fmt_pair(y) + " ms")
+        pct = 100 * (y["mean"] - x["mean"]) / y["mean"]
+        return (display[a] + " vence por tempo frente a " + display[z] + " (referência), diferença " +
+                fmt_mean(pct, 1) + r"\%: " + fmt_pair(x) + " contra " + fmt_pair(y) + " ms")
+
     rows = []
-    for dataset, keys in CARDINALITY_KEYS.items():
-        for key in keys:
-            samples = {}
-            for tree in TREES:
-                criteria = {"dataset": dataset, "size": "10000", "key": key, "tree": tree}
-                build_metrics = {metric: find_metric(build, **criteria, metric=metric)
-                                 for metric in ("BUILD_MS", "TREE_HEIGHT", "INSERT_COMPARISONS",
-                                               "ROTATIONS", "RECOLORS")}
-                query = {"dataset": dataset, "size": "10000", "search_type": "simple",
-                         "key": key, "query_count": "1000", "tree": tree}
-                search_metrics = {metric: find_metric(search, **query, metric=metric)
-                                  for metric in ("SEARCH_MS", "SEARCH_COMPARISONS")}
-                samples[tree] = (build_metrics, search_metrics)
-            values = {}
-            for metric in ("BUILD_MS", "TREE_HEIGHT", "INSERT_COMPARISONS",
-                           "SEARCH_MS", "SEARCH_COMPARISONS"):
-                from_build = metric in samples[TREES[0]][0]
-                values[metric] = {tree: samples[tree][0 if from_build else 1][metric]["mean"]
-                                  for tree in TREES}
-            for tree in TREES:
-                bm, sm = samples[tree]
-                gains, costs = [], []
-                for metric, measured in values.items():
-                    label = metric.replace("_MS", " (ms)").replace("_", " ")
-                    if measured[tree] == min(measured.values()):
-                        gains.append(label)
-                    if measured[tree] == max(measured.values()):
-                        costs.append(label)
-                rows.append([dataset, latex_escape(key), latex_escape(tree),
-                             "Menor: " + (", ".join(gains) or "—") + "; maior: " +
-                             (", ".join(costs) or "—"),
-                             fmt_pair(bm["BUILD_MS"]), fmt_count(bm["TREE_HEIGHT"]["mean"]),
-                             fmt_count(bm["INSERT_COMPARISONS"]["mean"]),
-                             fmt_count(bm["ROTATIONS"]["mean"]),
-                             fmt_count(bm["RECOLORS"]["mean"]),
-                             fmt_count(sm["SEARCH_COMPARISONS"]["mean"]),
-                             fmt_pair(sm["SEARCH_MS"])])
+    low, high, ordered = [], [], []
+    low_times, high_times = {}, {}
+    deg = {r["tree"]: r for r in load_csv(ROOT/"resultados/resumo_degeneracao_abb.csv")
+           if r["size"] == "10000"}
+    for tree in TREES:
+        lm = b(10000, "on_sentry_list", tree, "BUILD_MS")
+        low_times[tree] = lm
+        low.append(cell("h=" + fmt_count(b(10000, "on_sentry_list", tree, "TREE_HEIGHT")["mean"]),
+                        "I=" + fmt_count(b(10000, "on_sentry_list", tree, "INSERT_COMPARISONS")["mean"]),
+                        "B=" + fmt_pair(lm)))
+        hm = b(10000, "asteroid_designation", tree, "BUILD_MS")
+        high_times[tree] = hm
+        high.append(cell("h=" + fmt_count(b(10000, "asteroid_designation", tree, "TREE_HEIGHT")["mean"]),
+                         "I=" + fmt_count(b(10000, "asteroid_designation", tree, "INSERT_COMPARISONS")["mean"]),
+                         "R=" + fmt_count(b(10000, "asteroid_designation", tree, "ROTATIONS")["mean"]),
+                         "C=" + fmt_count(b(10000, "asteroid_designation", tree, "RECOLORS")["mean"])))
+        dr = deg[tree]
+        ordered.append(cell("h=" + fmt_count(float(dr["mean_TREE_HEIGHT"])),
+                            "I=" + fmt_count(float(dr["mean_INSERT_COMPARISONS"])),
+                            "B=" + fmt_pair({"mean": float(dr["mean_BUILD_MS"]),
+                                             "stddev": float(dr["stddev_BUILD_MS"])})))
+
+    build_cells, simple_cells, complex_cells = [], [], []
+    simple_times, complex_times = {}, {}
+    for tree in TREES:
+        bm = b(10000, "asteroid_designation", tree, "BUILD_MS")
+        sm = s("simple", "asteroid_designation", 1000, tree, "SEARCH_MS")
+        cm = s("complex", "year+on_sentry_list", 1000, tree, "SEARCH_MS")
+        simple_times[tree], complex_times[tree] = sm, cm
+        build_cells.append(cell("B=" + fmt_pair(bm),
+                                "S=" + fmt_pair(sm),
+                                "comp. busca=" + fmt_count(s("simple", "asteroid_designation", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
+                                "rotações=" + fmt_count(b(10000, "asteroid_designation", tree, "ROTATIONS")["mean"]),
+                                "recolors=" + fmt_count(b(10000, "asteroid_designation", tree, "RECOLORS")["mean"])))
+        simple_cells.append(cell("S=" + fmt_pair(sm),
+                                 "comp.=" + fmt_count(s("simple", "asteroid_designation", 1000, tree, "SEARCH_COMPARISONS")["mean"])))
+        complex_cells.append(cell("S=" + fmt_pair(cm),
+                                  "comp.=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
+                                  "M=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "MATCHED_OFFSETS")["mean"]),
+                                  "U=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "OUTPUT_RECORDS")["mean"])))
+
+    rows.append(["Baixa cardinalidade aleatória; N=10000; on\\_sentry\\_list"] + low +
+                ["Contagens iguais; construção: " + timing_text(low_times) + "."])
+    rows.append(["Alta cardinalidade aleatória; N=10000; asteroid\\_designation"] + high +
+                ["AVL tem altura e comparações menores; AVL/RN usam rotações e RN também recolors."])
+    rows.append(["Entrada crescente; N=10000; asteroid\\_designation"] + ordered +
+                ["ABB degenera; AVL e RN mantêm altura menor. Construção balanceada: " +
+                 timing_text({t: {"mean": float(deg[t]["mean_BUILD_MS"]),
+                                 "stddev": float(deg[t]["stddev_BUILD_MS"])} for t in ("avl", "rubro_negra")}) + "."])
+    rows.append(["Construção versus busca simples; N=10000; asteroid\\_designation; Q=1000"] + build_cells +
+                ["Tempos de construção: " + timing_text(high_times) + ". Busca: " + timing_text(simple_times) + "."])
+    rows.append(["Busca simples/complexa; N=10000; Q=1000"] +
+                [cell("Simples " + simple_cells[i][len(r"\shortstack[l]{"):-1],
+                      "Complexa " + complex_cells[i][len(r"\shortstack[l]{"):-1]) for i in range(3)] +
+                ["Simples: " + timing_text(simple_times) + ". Complexa (year+on\\_sentry\\_list): " +
+                 timing_text(complex_times) + "."])
     render_table(out/"tabela_quadro_arvores.tex",
-                 "Onde cada árvore ganha e perde — asteroids (on\\_sentry\\_list e asteroid\\_designation) e "
-                 "games (Genres e AppID); amostra embaralhada, N=10000, Q=1000; "
-                 "tempos em ms (média $\\pm$ desvio padrão); contagens médias.",
-                 "tab:tree-comparison",
-                 ["Base", "Chave", "Árvore", "Menor/maior", "BUILD\\_MS", "Altura",
-                  "Comp. inserção", "Rotações", "Recolors", "Comp. busca", "SEARCH\\_MS"],
-                 rows, "l l l p{4cm} r r r r r r r", size=r"\scriptsize", scale=True)
+                 "Comparação por situação — base asteroids; N=10000, Q=1000; chaves indicadas por linha; "
+                 "altura e comparações em contagens; M=offsets encontrados, U=registros únicos; "
+                 "BUILD\\_MS e SEARCH\\_MS em ms (média $\\pm$ desvio padrão).",
+                 "tab:tree-comparison", ["Situação", "ABB", "AVL", "Rubro-negra", "Conclusão"],
+                 rows, "p{2.5cm} p{3.0cm} p{3.0cm} p{3.0cm} p{5.0cm}",
+                 size=r"\tiny", scale=True)
+
 
 
 def statistical_table(tests, out):
