@@ -1,6 +1,7 @@
 #include "rubro_negra.h"
 #include "item.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -14,7 +15,7 @@ typedef struct rb_node {
 
 struct rb_tree {
     RB_NODE *root;
-    size_t distinct;
+    uint64_t distinct;
     uint64_t comparisons, rotations, recolors;
 };
 
@@ -124,8 +125,8 @@ static void repair_after_insert(RB_TREE *tree, RB_NODE *node) {
     set_color(tree, tree->root, BLACK);
 }
 
-static size_t rb_height(const RB_NODE *node) {
-    size_t left, right;
+static uint64_t rb_height(const RB_NODE *node) {
+    uint64_t left, right;
     if (node == NULL) return 0;
     left = rb_height(node->left);
     right = rb_height(node->right);
@@ -143,6 +144,7 @@ bool rb_insert(RB_TREE *tree, const char *key, uint64_t offset) {
         if (last_comparison == 0) return item_append(&node->entry, offset);
         node = last_comparison < 0 ? node->left : node->right;
     }
+    if (tree->distinct == UINT64_MAX) return false;
     RB_NODE *created = calloc(1, sizeof(*created));
     if (created == NULL || !item_init(&created->entry, key, offset)) {
         free(created);
@@ -203,7 +205,7 @@ static bool write_node(FILE *file, const RB_NODE *node) {
 
 bool rb_write(FILE *file, const RB_TREE *tree) { return file != NULL && tree != NULL && write_node(file, tree->root); }
 
-static RB_NODE *read_node(FILE *file, RB_NODE *parent, size_t *count,
+static RB_NODE *read_node(FILE *file, RB_NODE *parent, uint64_t *count,
                           bool *ok, int *black_height, const char *lower,
                           const char *upper, uint64_t data_size,
                           uint64_t *record_count) {

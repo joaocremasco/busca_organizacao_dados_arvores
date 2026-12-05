@@ -1,6 +1,7 @@
 #include "util.h"
 
 #include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -16,7 +17,7 @@ char *str_dup(const char *text) {
 
 bool write_u32(FILE *file, uint32_t value) {
     unsigned char bytes[4];
-    unsigned int i;
+    size_t i;
     for (i = 0; i < 4; i++)
         bytes[i] = (unsigned char)(value >> (8 * i));
     return fwrite(bytes, 1, 4, file) == 4;
@@ -24,7 +25,7 @@ bool write_u32(FILE *file, uint32_t value) {
 
 bool write_u64(FILE *file, uint64_t value) {
     unsigned char bytes[8];
-    unsigned int i;
+    size_t i;
     for (i = 0; i < 8; i++)
         bytes[i] = (unsigned char)(value >> (8 * i));
     return fwrite(bytes, 1, 8, file) == 8;
@@ -32,7 +33,7 @@ bool write_u64(FILE *file, uint64_t value) {
 
 bool read_u32(FILE *file, uint32_t *value) {
     unsigned char bytes[4];
-    unsigned int i;
+    size_t i;
     uint32_t result = 0;
     if (fread(bytes, 1, 4, file) != 4) return false;
     for (i = 0; i < 4; i++)
@@ -43,7 +44,7 @@ bool read_u32(FILE *file, uint32_t *value) {
 
 bool read_u64(FILE *file, uint64_t *value) {
     unsigned char bytes[8];
-    unsigned int i;
+    size_t i;
     uint64_t result = 0;
     if (fread(bytes, 1, 8, file) != 8) return false;
     for (i = 0; i < 8; i++)
@@ -72,6 +73,15 @@ bool file_remaining(FILE *file, uint64_t *remaining) {
     if (current < 0 || !file_size(file, &size) || size < (uint64_t)current)
         return false;
     *remaining = size - (uint64_t)current;
+    return true;
+}
+
+bool size_to_u64(size_t value, uint64_t *converted) {
+    if (converted == NULL) return false;
+#if SIZE_MAX > UINT64_MAX
+    if (value > (size_t)UINT64_MAX) return false;
+#endif
+    *converted = (uint64_t)value;
     return true;
 }
 

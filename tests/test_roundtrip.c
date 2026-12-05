@@ -1,6 +1,7 @@
 #include "tree.h"
 
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -26,20 +27,20 @@ static bool files_equal(FILE *left, FILE *right) {
 
 static bool exercise_tree(TREE *tree, TREE_KIND kind, FILE *first, FILE *second,
                           TREE **copy) {
-    unsigned int order[KEY_COUNT];
+    size_t order[KEY_COUNT];
     unsigned int state = 271828U;
     size_t i;
     uint64_t records = 0;
-    for (i = 0; i < KEY_COUNT; i++) order[i] = (unsigned int)i;
+    for (i = 0; i < KEY_COUNT; i++) order[i] = i;
     for (i = KEY_COUNT - 1; i > 0; i--) {
         size_t j = next_random(&state) % (i + 1);
-        unsigned int temp = order[i];
+        size_t temp = order[i];
         order[i] = order[j];
         order[j] = temp;
     }
     for (i = 0; i < KEY_COUNT; i++) {
         char key[KEY_BUFFER_SIZE];
-        snprintf(key, sizeof(key), "key%05u", order[i]);
+        snprintf(key, sizeof(key), "key%05zu", order[i]);
         if (!tree_insert(tree, key, order[i] * 2) ||
             !tree_insert(tree, key, order[i] * 2 + 1)) return false;
     }
@@ -52,7 +53,7 @@ static bool exercise_tree(TREE *tree, TREE_KIND kind, FILE *first, FILE *second,
     for (i = 0; i < KEY_COUNT; i++) {
         char key[KEY_BUFFER_SIZE];
         TREE_OFFSETS found;
-        snprintf(key, sizeof(key), "key%05u", (unsigned int)i);
+        snprintf(key, sizeof(key), "key%05zu", i);
         if (!tree_find(*copy, key, &found, NULL) || found.count != 2 ||
             found.items[0] != i * 2 || found.items[1] != i * 2 + 1) {
             return false;

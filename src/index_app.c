@@ -40,7 +40,7 @@ static bool valid_index_args(const CLI_ARGS *args, TREE_KIND *kind) {
 }
 
 static bool build_tree(const CLI_ARGS *args, READER *reader, TREE *tree,
-                       int column, INDEX_METRICS *metrics) {
+                       size_t column, INDEX_METRICS *metrics) {
     char **fields;
     size_t field_count;
     uint64_t offset;
@@ -52,7 +52,7 @@ static bool build_tree(const CLI_ARGS *args, READER *reader, TREE *tree,
         metrics->read_ms += timer_now_ms() - start;
         if (status == READER_EOF) break;
         if (status == READER_ERROR) break;
-        if ((size_t)column >= field_count) return false;
+        if (column >= field_count) return false;
         metrics->input_records++;
         start = timer_now_ms();
         if (!tree_insert(tree, fields[column], offset)) return false;
@@ -85,7 +85,7 @@ static void print_index_metrics(bool ok, TREE_KIND kind, const char *key,
 }
 
 static bool prepare_index(const CLI_ARGS *args, TREE_KIND kind,
-                          READER **reader, TREE **tree, int *column) {
+                          READER **reader, TREE **tree, size_t *column) {
     *reader = reader_open(args->input, args->reader);
     *tree = tree_create(kind);
     if (*reader == NULL || *tree == NULL) {
@@ -93,8 +93,8 @@ static bool prepare_index(const CLI_ARGS *args, TREE_KIND kind,
         return false;
     }
     *column = reader_column_index(*reader, args->key);
-    if (*column < 0) fprintf(stderr, "Coluna '%s' não existe na base\n", args->key);
-    return *column >= 0;
+    if (*column == (size_t)-1) fprintf(stderr, "Coluna '%s' não existe na base\n", args->key);
+    return *column != (size_t)-1;
 }
 
 static bool save_built_index(const CLI_ARGS *args, TREE_KIND kind, TREE **tree,
@@ -120,7 +120,7 @@ int app_run_index(const CLI_ARGS *args) {
     TREE_STATS stats = {0};
     INDEX_METRICS metrics = {0};
     bool ok = valid_index_args(args, &kind);
-    int column = -1;
+    size_t column = (size_t)-1;
     if (ok) ok = prepare_index(args, kind, &reader, &tree, &column);
     if (ok) ok = build_tree(args, reader, tree, column, &metrics);
     if (ok) {

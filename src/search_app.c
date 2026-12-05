@@ -5,8 +5,10 @@
 #include "query.h"
 #include "timer.h"
 #include "tree.h"
+#include "util.h"
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +22,7 @@ typedef struct {
 typedef struct {
     uint64_t comparisons;
     uint64_t matched;
-    size_t output_records;
+    uint64_t output_records;
     double load_ms;
     double search_ms;
     double dedup_ms;
@@ -107,10 +109,12 @@ static bool merge_results(QUERY_RESULT *results, size_t count,
                           OFFSET_SET *offsets, uint64_t *matched) {
     size_t i;
     for (i = 0; i < count; i++) {
-        if (*matched > UINT64_MAX - results[i].matches.count) {
+        uint64_t match_count;
+        if (!size_to_u64(results[i].matches.count, &match_count) ||
+            *matched > UINT64_MAX - match_count) {
             return false;
         }
-        *matched += (uint64_t)results[i].matches.count;
+        *matched += match_count;
         size_t j;
         /* Consultas diferentes podem apontar ao mesmo registro; a união é por offset. */
         for (j = 0; j < results[i].matches.count; j++) {
@@ -214,7 +218,7 @@ static bool execute_search(const CLI_ARGS *args, SEARCH_DATA *data,
     bool ok = merge_results(data->results, data->queries.count,
                             &data->offsets, &metrics->matched);
     metrics->dedup_ms = timer_now_ms() - start;
-    metrics->output_records = data->offsets.count;
+    if (!size_to_u64(data->offsets.count, &metrics->output_records)) ok = false;
     return ok && write_output(args->input, args->output, &data->offsets,
                               &metrics->fetch_ms, &metrics->write_ms);
 }
@@ -232,11 +236,14 @@ int app_run_search(const CLI_ARGS *args) {
     SEARCH_DATA data = {0};
     bool ok = prepare_search(args, &data, &metrics.load_ms);
     size_t query_count = data.queries.count;
+    uint64_t index_count_metric = 0, query_count_metric = 0;
     if (ok) ok = execute_search(args, &data, &metrics);
+    if (!size_to_u64(data.loaded, &index_count_metric) ||
+        !size_to_u64(query_count, &query_count_metric)) ok = false;
     if (!ok) fprintf(stderr, "Falha ao executar a busca\n");
     search_data_destroy(&data);
     metrics.total_ms = timer_now_ms() - total_start;
-    print_search_metrics(ok, data.loaded, query_count, &metrics);
+    print_search_metrics(ok, index_count_metric, query_count_metric, &metrics);
     return ok ? 0 : 1;
 }
 

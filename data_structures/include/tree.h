@@ -10,8 +10,8 @@ typedef enum { TREE_ABB = 1, TREE_AVL = 2, TREE_RB = 3 } TREE_KIND;
 typedef struct tree TREE;
 
 typedef struct {
-    size_t distinct;
-    size_t height;
+    uint64_t distinct;
+    uint64_t height;
     uint64_t comparisons;
     uint64_t rotations;
     uint64_t recolors;

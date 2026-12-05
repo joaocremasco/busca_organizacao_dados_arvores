@@ -2,18 +2,20 @@
 #include "item.h"
 #include "util.h"
 
+#include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 typedef struct avl_node {
     ITEM entry;
-    int32_t height;
+    int height;
     struct avl_node *left, *right;
 } AVL_NODE;
 
 struct avl {
     AVL_NODE *root;
-    size_t distinct;
+    uint64_t distinct;
     uint64_t comparisons, rotations;
 };
 
@@ -79,6 +81,10 @@ static AVL_NODE *rebalance(AVL *avl, AVL_NODE *node) {
 static AVL_NODE *insert_node(AVL *avl, AVL_NODE *node, const char *key,
                              uint64_t offset, bool *ok, bool *inserted) {
     if (node == NULL) {
+        if (avl->distinct == UINT64_MAX) {
+            *ok = false;
+            return NULL;
+        }
         AVL_NODE *created = calloc(1, sizeof(*created));
         if (created == NULL || !item_init(&created->entry, key, offset)) {
             free(created);
@@ -143,7 +149,7 @@ TREE_STATS avl_stats(const AVL *avl) {
     TREE_STATS stats = {0};
     if (avl != NULL) {
         stats.distinct = avl->distinct;
-        stats.height = (size_t)node_height(avl->root);
+        stats.height = (uint64_t)node_height(avl->root);
         stats.comparisons = avl->comparisons;
         stats.rotations = avl->rotations;
     }
@@ -154,6 +160,7 @@ static bool write_node(FILE *file, const AVL_NODE *node) {
     uint8_t present = node != NULL;
     if (fwrite(&present, sizeof(present), 1, file) != 1) return false;
     if (node == NULL) return true;
+    if (node->height < 1 || (uint64_t)node->height > UINT32_MAX) return false;
     return item_write(file, &node->entry) &&
         write_u32(file, (uint32_t)node->height) &&
         write_node(file, node->left) && write_node(file, node->right);
@@ -161,7 +168,7 @@ static bool write_node(FILE *file, const AVL_NODE *node) {
 
 bool avl_write(FILE *file, const AVL *avl) { return file != NULL && avl != NULL && write_node(file, avl->root); }
 
-static AVL_NODE *read_node(FILE *file, size_t *count, bool *ok,
+static AVL_NODE *read_node(FILE *file, uint64_t *count, bool *ok,
                            const char *lower, const char *upper,
                            uint64_t data_size, uint64_t *record_count) {
     uint8_t present;
@@ -173,13 +180,13 @@ static AVL_NODE *read_node(FILE *file, size_t *count, bool *ok,
     AVL_NODE *node = calloc(1, sizeof(*node));
     uint32_t stored_height;
     if (node == NULL || !item_read(file, &node->entry, data_size, record_count) ||
-        !read_u32(file, &stored_height)) {
+        !read_u32(file, &stored_height) || stored_height > INT_MAX) {
         if (node != NULL) item_destroy(&node->entry);
         free(node);
         *ok = false;
         return NULL;
     }
-    node->height = (int32_t)stored_height;
+    node->height = (int)stored_height;
     /* Limites herdados rejeitam chaves que violam a ordem fora do pai imediato. */
     if ((lower != NULL && strcmp(node->entry.key, lower) <= 0) ||
         (upper != NULL && strcmp(node->entry.key, upper) >= 0)) {
@@ -201,7 +208,7 @@ static AVL_NODE *read_node(FILE *file, size_t *count, bool *ok,
     }
     update_height(node);
     int balance = node_height(node->left) - node_height(node->right);
-    if (node->height != (int32_t)stored_height || balance < -1 || balance > 1) {
+    if (node->height != (int)stored_height || balance < -1 || balance > 1) {
         destroy_node(node);
         *ok = false;
         return NULL;

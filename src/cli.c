@@ -48,12 +48,12 @@ void cli_usage(const char *program) {
 }
 
 bool cli_parse(int argc, char **argv, CLI_ARGS *args) {
-    int i;
+    size_t i;
     memset(args, 0, sizeof(*args));
-    for (i = 1; i < argc; i++) {
+    for (i = 1; i < (size_t)argc; i++) {
         const char *name = argv[i];
         const char *value;
-        if (name[0] != '-' || i + 1 >= argc || strncmp(argv[i + 1], "--", 2) == 0) {
+        if (name[0] != '-' || i + 1 >= (size_t)argc || strncmp(argv[i + 1], "--", 2) == 0) {
             fprintf(stderr, "Opção desconhecida ou sem valor: %s\n", name);
             return false;
         }

@@ -240,13 +240,13 @@ READER_STATUS reader_next(READER *reader, char ***fields, size_t *field_count,
     return READER_OK;
 }
 
-int reader_column_index(const READER *reader, const char *name) {
+size_t reader_column_index(const READER *reader, const char *name) {
     size_t i;
-    if (reader == NULL || name == NULL) return -1;
+    if (reader == NULL || name == NULL) return (size_t)-1;
     for (i = 0; i < reader->column_count; i++) {
-        if (strcmp(reader->columns[i], name) == 0) return (int)i;
+        if (strcmp(reader->columns[i], name) == 0) return i;
     }
-    return -1;
+    return (size_t)-1;
 }
 
 size_t reader_column_count(const READER *reader) {

@@ -14,8 +14,8 @@ void reader_close(READER **reader);
 /* Ignora linhas vazias e devolve campos emprestados até a próxima chamada ou fechamento; EOF encerra e ERROR indica falha de leitura ou CSV inválido. */
 READER_STATUS reader_next(READER *reader, char ***fields, size_t *field_count,
                           uint64_t *offset);
-/* Devolve o índice da coluna ou -1 se o nome não existir ou os argumentos forem inválidos. */
-int reader_column_index(const READER *reader, const char *name);
+/* Devolve o índice da coluna ou SIZE_MAX se o nome não existir ou os argumentos forem inválidos. */
+size_t reader_column_index(const READER *reader, const char *name);
 /* Devolve a quantidade de colunas; um leitor nulo resulta em zero. */
 size_t reader_column_count(const READER *reader);
 /* Devolve o nome da coluna emprestado até reader_close, ou NULL para índice inválido. */

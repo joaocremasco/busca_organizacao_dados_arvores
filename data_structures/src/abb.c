@@ -1,6 +1,7 @@
 #include "abb.h"
 #include "item.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -14,13 +15,13 @@ typedef struct abb_node {
 
 struct abb {
     ABB_NODE *root;
-    size_t distinct;
+    uint64_t distinct;
     uint64_t comparisons;
 };
 
 typedef struct {
     ABB_NODE *node;
-    size_t depth;
+    uint64_t depth;
 } HEIGHT_ITEM;
 
 typedef struct {
@@ -93,6 +94,7 @@ bool abb_insert(ABB *abb, const char *key, uint64_t offset) {
         if (comparison == 0) return item_append(&node->entry, offset);
         node = comparison < 0 ? node->left : node->right;
     }
+    if (abb->distinct == UINT64_MAX) return false;
     created = calloc(1, sizeof(*created));
     if (created == NULL || !item_init(&created->entry, key, offset)) {
         free(created);
@@ -127,9 +129,10 @@ bool abb_find(const ABB *abb, const char *key, TREE_OFFSETS *result,
     return false;
 }
 
-static size_t abb_height(const ABB_NODE *root) {
+static uint64_t abb_height(const ABB_NODE *root) {
     HEIGHT_ITEM *items = NULL;
-    size_t count = 0, capacity = 0, height = 0;
+    size_t count = 0, capacity = 0;
+    uint64_t height = 0;
     if (root == NULL) return 0;
     capacity = ABB_ARRAY_INITIAL_CAPACITY;
     items = malloc(capacity * sizeof(*items));

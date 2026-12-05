@@ -2,6 +2,7 @@
 #include "util.h"
 
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 #define MAX_ITEM_OFFSETS UINT64_C(10000000)
@@ -46,11 +47,13 @@ void item_destroy(ITEM *item) {
 }
 
 bool item_write(FILE *file, const ITEM *item) {
+    uint64_t offset_count;
     if (file == NULL || item == NULL || item->key == NULL || item->offset_count == 0)
         return false;
     size_t length = strlen(item->key);
-    if (length > UINT32_MAX) return false;
-    if (!write_u32(file, (uint32_t)length) || !write_u64(file, (uint64_t)item->offset_count))
+    if (length > UINT32_MAX || !size_to_u64(item->offset_count, &offset_count))
+        return false;
+    if (!write_u32(file, (uint32_t)length) || !write_u64(file, offset_count))
         return false;
     if (fwrite(item->key, 1, length, file) != length) return false;
     for (size_t i = 0; i < item->offset_count; i++) {
@@ -83,7 +86,8 @@ bool item_read(FILE *file, ITEM *item, uint64_t data_size,
         return false;
     }
     item->key[key_length] = '\0';
-    for (uint64_t i = 0; i < offset_count; i++) {
+    size_t count = (size_t)offset_count;
+    for (size_t i = 0; i < count; i++) {
         uint64_t offset;
         if (!read_u64(file, &offset) || offset >= data_size) {
             item_destroy(item);
@@ -95,8 +99,8 @@ bool item_read(FILE *file, ITEM *item, uint64_t data_size,
         item_destroy(item);
         return false;
     }
-    item->offset_count = (size_t)offset_count;
-    item->offset_capacity = (size_t)offset_count;
+    item->offset_count = count;
+    item->offset_capacity = count;
     *record_count += offset_count;
     return true;
 }

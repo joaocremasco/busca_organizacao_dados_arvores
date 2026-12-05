@@ -2,6 +2,7 @@
 #include "util.h"
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,7 +50,7 @@ static bool hash_block(FILE *file, uint64_t offset, size_t count, uint64_t *hash
     unsigned char buffer[CHECKSUM_BLOCK];
     unsigned char offset_bytes[8];
     size_t read_count;
-    unsigned int i;
+    size_t i;
     if (!file_seek(file, offset)) return false;
     for (i = 0; i < sizeof(offset_bytes); i++)
         offset_bytes[i] = (unsigned char)(offset >> (8 * i));
@@ -67,14 +68,14 @@ static bool data_checksum(const char *path, uint64_t size, uint64_t *checksum) {
     uint64_t last_offset = size - block;
     uint64_t max_offset = last_offset;
     uint64_t step = max_offset / (CHECKSUM_MIDDLE_BLOCKS + 1U);
-    unsigned int i;
+    size_t i;
     bool ok;
     if (file == NULL) return false;
     ok = hash_header(file, &hash) && hash_block(file, 0, block, &hash) &&
          hash_block(file, last_offset, block, &hash);
     if (ok && size > 3U * CHECKSUM_BLOCK) {
         for (i = 1; ok && i <= CHECKSUM_MIDDLE_BLOCKS; i++) {
-            uint64_t offset = step * i;
+            uint64_t offset = step * (uint64_t)i;
             if (offset < block || offset + block > last_offset) continue;
             ok = hash_block(file, offset, block, &hash);
         }
@@ -119,7 +120,7 @@ bool index_file_create(INDEX_FILE *index, const char *input, const char *key,
     index->base_name = str_dup(base_name(input));
     index->kind = kind;
     index->input_records = records;
-    index->distinct_keys = (uint64_t)stats->distinct;
+    index->distinct_keys = stats->distinct;
     if (index->key == NULL || index->base_name == NULL ||
         !data_checksum(input, index->data_size, &index->checksum)) {
         index_file_destroy(index);
@@ -231,7 +232,7 @@ static bool load_tree(FILE *file, INDEX_FILE *index, uint64_t distinct) {
         fprintf(stderr, "Índice inválido: contagem de offsets incorreta\n");
         return false;
     }
-    if ((uint64_t)tree_stats(index->tree).distinct != distinct) {
+    if (tree_stats(index->tree).distinct != distinct) {
         fprintf(stderr, "Índice inválido: contagem de chaves distintas incorreta\n");
         return false;
     }
