@@ -1,7 +1,7 @@
-#ifndef PROJETO2_TIMER_H
-#define PROJETO2_TIMER_H
+#ifndef TIMER_H
+#define TIMER_H
 
-/* Devolve o tempo de CPU do processo em milissegundos. */
+/* Devolve o tempo de CPU do processo em milissegundos; devolve 0.0 se clock() falhar. */
 double timer_now_ms(void);
 
 #endif
