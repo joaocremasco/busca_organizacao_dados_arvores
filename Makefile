@@ -1,10 +1,10 @@
 CC ?= cc
 CFLAGS ?= -std=c99 -Wall -Wextra -Wpedantic -O2 -MMD -MP
-CPPFLAGS ?= -Iinclude
+CPPFLAGS ?= -Iinclude -Idata_structures/include
 BUILD := build
-SOURCES := src/util.c src/timer.c src/item.c src/reader.c src/abb.c src/avl.c src/rubro_negra.c src/tree.c src/index_file.c src/cli.c src/query.c src/offset_set.c src/fetch.c src/index_app.c src/search_app.c src/app.c src/main.c
-OBJECTS := $(SOURCES:src/%.c=$(BUILD)/%.o)
-TREE_OBJECTS := $(BUILD)/util.o $(BUILD)/item.o $(BUILD)/abb.o $(BUILD)/avl.o $(BUILD)/rubro_negra.o $(BUILD)/tree.o
+SOURCES := src/util.c src/timer.c src/reader.c src/index_file.c src/cli.c src/query.c src/fetch.c src/index_app.c src/search_app.c src/app.c src/main.c data_structures/src/item.c data_structures/src/offset_set.c data_structures/src/abb.c data_structures/src/avl.c data_structures/src/rubro_negra.c data_structures/src/tree.c
+OBJECTS := $(patsubst %.c,$(BUILD)/%.o,$(SOURCES))
+TREE_OBJECTS := $(BUILD)/src/util.o $(BUILD)/data_structures/src/item.o $(BUILD)/data_structures/src/abb.o $(BUILD)/data_structures/src/avl.o $(BUILD)/data_structures/src/rubro_negra.o $(BUILD)/data_structures/src/tree.o
 ASAN_CFLAGS ?= -std=c99 -Wall -Wextra -Wpedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
 
 .PHONY: all clean
@@ -25,16 +25,17 @@ trabalho: $(OBJECTS)
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(BUILD)/%.o: src/%.c | $(BUILD)
+$(BUILD)/%.o: %.c | $(BUILD)
+	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/test_roundtrip: tests/test_roundtrip.c $(TREE_OBJECTS) | $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@
 
-$(BUILD)/test_roundtrip_asan: tests/test_roundtrip.c src/util.c src/item.c src/abb.c src/avl.c src/rubro_negra.c src/tree.c
+$(BUILD)/test_roundtrip_asan: tests/test_roundtrip.c src/util.c data_structures/src/item.c data_structures/src/abb.c data_structures/src/avl.c data_structures/src/rubro_negra.c data_structures/src/tree.c
 	$(CC) $(CPPFLAGS) $(ASAN_CFLAGS) $^ -o $@
 
-trabalho_asan: $(SOURCES) $(wildcard include/*.h)
+trabalho_asan: $(SOURCES) $(wildcard include/*.h data_structures/include/*.h)
 	$(CC) $(CPPFLAGS) $(ASAN_CFLAGS) $(SOURCES) -o $@
 
 clean:

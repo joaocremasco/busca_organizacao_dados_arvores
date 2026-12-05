@@ -2,6 +2,10 @@
 
 Implementação em C99 de ABB, AVL e rubro-negra para indexar e buscar registros CSV por offset em bytes.
 
+## Organização do código
+
+Os TADs de dados (`abb`, `avl`, `rubro_negra`, `tree`, `item` e `offset_set`) ficam em `data_structures/src/` e seus headers em `data_structures/include/`. A aplicação, os leitores, consultas, persistência e utilitários ficam em `src/` e `include/`.
+
 ## Compilar e testar
 
 ```sh

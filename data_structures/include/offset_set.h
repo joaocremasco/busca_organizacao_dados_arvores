@@ -1,5 +1,5 @@
-#ifndef PROJETO2_OFFSET_SET_H
-#define PROJETO2_OFFSET_SET_H
+#ifndef OFFSET_SET_H
+#define OFFSET_SET_H
 
 #include <stdbool.h>
 #include <stddef.h>
