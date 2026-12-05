@@ -524,14 +524,15 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series, logar
         lines.append(f'<path d="M{lx},{ly} h20" stroke="{color}" stroke-width="3"/><text x="{lx+25}" y="{ly+4}" font-size="10" font-family="sans-serif">{html.escape(label)}</text>')
 
 
-def save_composite(path, panels, x_label, y_label, logarithmic=False):
+def save_composite(path, panels, x_label, y_label, logarithmic=False,
+                   logarithmic_y=False):
     width, panel_height = 1400, 610
     height = panel_height
     lines = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
              '<rect width="100%" height="100%" fill="white"/>']
     for i, panel in enumerate(panels):
         panel_svg(lines, 10+i*690, 0, 680, panel_height, panel["title"],
-                  x_label, y_label, panel["series"], logarithmic)
+                  x_label, y_label, panel["series"], logarithmic, logarithmic_y)
     lines.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -583,6 +584,30 @@ def make_required_plots(build, search, output_dir):
                    "Chaves consultadas (Q)", "SEARCH_MS (ms)", logarithmic=True)
 
 
+def make_degeneration_plot(rows, output_dir):
+    panels = []
+    for metric, title in (("TREE_HEIGHT", "Altura da árvore (nós)"),
+                          ("INSERT_COMPARISONS", "Comparações de inserção (operações)")):
+        groups = defaultdict(list)
+        for row in rows:
+            if row["status"] == "OK" and row["size"] in ("1000", "10000"):
+                groups[(row["tree"], row["size"])].append(float(row[metric]))
+        series = []
+        for tree in TREES:
+            points = []
+            for size in ("1000", "10000"):
+                values = groups.get((tree, size), [])
+                if values:
+                    points.append((int(size), statistics.mean(values),
+                                   statistics.stdev(values) if len(values) > 1 else 0.0))
+            if points:
+                series.append((tree, points))
+        panels.append({"title": title, "series": series})
+    save_composite(output_dir/"entrada_crescente_altura_comparacoes.svg", panels,
+                   "Chaves distintas inseridas em ordem crescente (N)",
+                   "Valor da métrica (escala logarítmica)", logarithmic_y=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=ROOT/"resultados")
@@ -595,13 +620,14 @@ def main():
         ["dataset", "size", "search_type", "key", "query_count", "tree"], SEARCH_METRICS)
     tests = paired_t_tests(search_raw)
     degeneracy_path = args.data_dir/"degeneracao_abb.csv"
-    degeneracy = summarize_degeneracy(load_csv(degeneracy_path)) if degeneracy_path.is_file() else []
+    degeneracy_raw = load_csv(degeneracy_path) if degeneracy_path.is_file() else []
+    degeneracy = summarize_degeneracy(degeneracy_raw) if degeneracy_raw else []
     write_csv(args.data_dir/"resumo_construcao.csv", build,
               ("dataset", "size", "tree", "key", "metric", "mean", "stddev", "runs", "reference"))
     write_csv(args.data_dir/"resumo_busca.csv", search,
               ("dataset", "size", "search_type", "key", "query_count", "tree", "metric", "mean", "stddev", "runs", "reference"))
     write_csv(args.data_dir/"resumo_testes_pareados.csv", tests,
-              ("dataset", "size", "search_type", "key", "query_count", "pair", "repetitions", "first_mean_ms", "second_mean_ms", "mean_difference_ms", "sd_difference_ms", "t", "p_value", "reject_h0"))
+              ("dataset", "size", "search_type", "key", "query_count", "pair", "repetitions", "first_mean_ms", "second_mean_ms", "mean_difference_ms", "difference_pct", "sd_difference_ms", "t", "critical_t", "p_value", "reject_h0"))
     if degeneracy:
         write_csv(args.data_dir/"resumo_degeneracao_abb.csv", degeneracy)
     build_tables(build, ROOT/"docs/build")
@@ -611,6 +637,8 @@ def main():
     if degeneracy:
         degeneration_table(degeneracy, ROOT/"docs/build")
     make_required_plots(build, search, args.output_dir)
+    if degeneracy_raw:
+        make_degeneration_plot(degeneracy_raw, args.output_dir)
     print(f"Resumos CSV salvos em {args.data_dir}; {len(tests)} testes t pareados gerados.")
 
 
