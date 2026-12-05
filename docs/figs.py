@@ -190,11 +190,16 @@ def fmt_mean(value, digits=2):
 
 
 def fmt_pair(row, digits=2):
+    if float(row["stddev"]) == 0.0:
+        return fmt_mean(row["mean"], digits)
     return f"{fmt_mean(row['mean'], digits)} $\\pm$ {fmt_mean(row['stddev'], digits)}"
 
 
 def fmt_count(value):
-    return f"{value:.0f}" if float(value).is_integer() else fmt_mean(value, 1)
+    numeric = float(value)
+    if not numeric.is_integer():
+        raise ValueError(f"Contagem não inteira: {value}")
+    return str(int(numeric))
 
 
 def render_table(path, caption, label, headers, rows, alignments, size=r"\scriptsize",
@@ -459,43 +464,55 @@ def degeneration_table(summary, out):
         values = []
         for metric in ("TREE_HEIGHT", "INSERT_COMPARISONS", "BUILD_MS"):
             mean, sd = row[f"mean_{metric}"], row[f"stddev_{metric}"]
-            values.append(f"{fmt_mean(mean, 2)} $\\pm$ {fmt_mean(sd, 2)}" if mean != "" else "—")
+            if mean == "":
+                values.append("—")
+            elif metric == "BUILD_MS":
+                values.append(fmt_pair({"mean": mean, "stddev": sd}))
+            else:
+                values.append(fmt_count(mean))
         rows.append([row["size"], latex_escape(row["tree"]), count,
                      row["available_distinct"], *values])
     render_table(out/"tabela_degeneracao_abb.tex",
                  "Degeneração com asteroid\\_designation da base asteroids; chaves distintas em ordem crescente; "
-                 "N, árvore e repetições por linha; BUILD\\_MS em ms; métricas como média $\\pm$ desvio padrão.",
+                 "N, árvore e repetições por linha; altura e comparações como contagens inteiras; "
+                 "BUILD\\_MS em ms (média e desvio padrão, omitido quando zero).",
                  "tab:degeneration", ["N solicitado", "Árvore", "Execuções", "Distintas disponíveis",
                                       "Altura", "Comparações", "BUILD\\_MS"], rows,
                  "r l l r r r r", scale=True)
 
 
-def panel_svg(lines, x, y, width, height, title, x_label, y_label, series, logarithmic=False):
+def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
+              logarithmic=False, logarithmic_y=False):
     left, right, top, bottom = 65, 20, 55, 85
     plot_w, plot_h = width-left-right, height-top-bottom
     all_points = [point for _, points in series for point in points]
     if not all_points:
         return
-    transform = (lambda v: math.log10(max(float(v), 1.0))) if logarithmic else float
+    transform_x = (lambda v: math.log10(max(float(v), 1.0))) if logarithmic else float
+    transform_y = (lambda v: math.log10(max(float(v), 1e-12))) if logarithmic_y else float
     raw_x = [float(p[0]) for p in all_points]
-    tx = [transform(v) for v in raw_x]
-    ty_low = [float(p[1])-float(p[2]) for p in all_points]
-    ty_high = [float(p[1])+float(p[2]) for p in all_points]
+    tx = [transform_x(v) for v in raw_x]
+    ty_low = [transform_y(max(float(p[1])-float(p[2]), 1e-12)
+                          if logarithmic_y else float(p[1])-float(p[2]))
+              for p in all_points]
+    ty_high = [transform_y(float(p[1])+float(p[2])) for p in all_points]
     x_min, x_max = min(tx), max(tx)
-    y_min, y_max = min(0.0, min(ty_low)), max(ty_high)
+    y_min = min(ty_low) if logarithmic_y else min(0.0, min(ty_low))
+    y_max = max(ty_high)
     if x_min == x_max:
         x_min -= 1
         x_max += 1
     if y_min == y_max:
         y_max = y_min + 1
-    X = lambda value: x + left + (transform(value)-x_min)/(x_max-x_min)*plot_w
-    Y = lambda value: y + top + plot_h - (float(value)-y_min)/(y_max-y_min)*plot_h
+    X = lambda value: x + left + (transform_x(value)-x_min)/(x_max-x_min)*plot_w
+    Y = lambda value: y + top + plot_h - (transform_y(value)-y_min)/(y_max-y_min)*plot_h
     lines.append(f'<text x="{x+width/2}" y="{y+22}" text-anchor="middle" font-size="17" font-family="sans-serif">{html.escape(title)}</text>')
     lines.append(f'<path d="M{x+left},{y+top} V{y+top+plot_h} H{x+width-right}" fill="none" stroke="#222"/>')
     for tick in range(5):
         ratio = tick/4
         py = y+top+plot_h-ratio*plot_h
-        val = y_min+ratio*(y_max-y_min)
+        transformed_val = y_min+ratio*(y_max-y_min)
+        val = 10 ** transformed_val if logarithmic_y else transformed_val
         lines.append(f'<path d="M{x+left},{py:.1f} H{x+width-right}" stroke="#ddd"/>')
         lines.append(f'<text x="{x+left-8}" y="{py+4:.1f}" text-anchor="end" font-size="11" font-family="sans-serif">{val:.3g}</text>')
     ticks = sorted(set(raw_x))
