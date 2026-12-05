@@ -47,7 +47,7 @@ Chaves repetidas não criam nós nem rotações; anexar offsets custa $O(1)$ amo
 \section{Protocolo experimental}
 Os experimentos usam as bases locais do Projeto 1, amostras reservoir com semente fixa e a base integral. Cada configuração usa dez repetições, com a ordem das árvores alternada. A busca simples testa lotes de 1, 10, 100 e 1000 chaves; a complexa testa 10, 100 e 1000 chaves em duas colunas. Os mesmos registros e consultas são usados nas três árvores, e os arquivos de saída são comparados por MD5.
 
-As tabelas principais mostram média e desvio padrão dos tempos e médias das contagens. Para manter a comparação legível, construção apresenta uma chave de baixa e uma de alta cardinalidade por base; busca simples usa as mesmas chaves e um tamanho representativo. As tabelas completas por configuração ficam em \texttt{resultados/resumo\_construcao.csv}, \texttt{resultados/resumo\_busca.csv} e \texttt{resultados/resumo\_testes\_pareados.csv}. O resumo do equipamento, compilador e condições da coleta está em \texttt{resultados/ambiente.txt}.
+As tabelas principais mostram média e desvio padrão dos tempos e médias das contagens. Para manter a comparação legível, construção apresenta uma chave de baixa e uma de alta cardinalidade por base; busca simples usa as mesmas chaves e um tamanho representativo. As tabelas completas por configuração ficam em \texttt{resultados/resumo\_construcao.csv}, \texttt{resultados/resumo\_busca.csv}, \texttt{resultados/resumo\_testes\_pareados.csv} e \texttt{resultados/resumo\_degeneracao\_abb.csv}. O resumo do equipamento, compilador e condições da coleta está em \texttt{resultados/ambiente.txt}.
 
 \section{Resultados}
 \subsection{Construção}
@@ -55,6 +55,11 @@ As tabelas incluem o número indexado, chaves distintas, tempo de construção, 
 
 \tabula{tabela_construcao_asteroids}
 \tabula{tabela_construcao_games}
+
+\subsection{Entrada crescente e degeneração}
+As mesmas linhas com chaves distintas foram ordenadas por \texttt{asteroid\_designation} e indexadas pelas três árvores, com ordem de execução alternada e timeout por execução. A base contém 25034 designações distintas não vazias; por isso o tamanho solicitado de 50000 está marcado como \texttt{UNAVAILABLE}, sem duplicar ou inventar chaves. A tabela mostra média e desvio padrão; eventuais timeouts são contados separadamente.
+
+\tabula{tabela_degeneracao_abb}
 
 \subsection{Busca simples e complexa}
 Busca simples compara tempos de árvore e comparações por quantidade de chaves. A tabela complexa apresenta a união de duas colunas e explicita o par consultado.
@@ -80,14 +85,14 @@ O teste t pareado compara ABB com AVL e AVL com rubro-negra em duas configuraç�
 
 \section{Discussão}
 \subsection{Onde cada árvore ganha e perde}
-O quadro compara as mesmas amostras embaralhadas, por tamanho, chave e quantidade de consultas. A coluna de vantagem marca as menores métricas observadas; a tabela preserva também os valores que mostram custos de compensação. Entrada ordenada é discutida junto ao cenário de degeneração.
+O quadro compara as mesmas amostras embaralhadas, por base, chave e quantidade de consultas. A coluna Menor/maior identifica os extremos medidos; a tabela preserva os valores que mostram custos de compensação. Entrada ordenada é comparada na tabela de degeneração.
 
 \tabula{tabela_quadro_arvores}
 
 Na chave de baixa cardinalidade, as árvores encontram poucas chaves distintas e as medidas de altura e comparações tendem a se aproximar. Na chave de alta cardinalidade, o quadro permite observar o custo das rotações e recolors frente à altura, comparações, construção e busca. Nenhuma árvore vence todas as métricas e configurações.
 
 \subsection{Respostas às perguntas do projeto}
-\paragraph{Quando a ABB se aproxima das balanceadas?} Em entradas sem ordenação que não formam cadeias longas, a ABB pode obter altura e tempo próximos às balanceadas; o quadro apresenta a amostra embaralhada. Com chaves distintas em ordem crescente, a ABB degenera e passa a percorrer uma cadeia, enquanto AVL e rubro-negra mantêm altura logarítmica. O tamanho máximo possível desse ensaio depende da cardinalidade disponível na coluna escolhida.
+\paragraph{Quando a ABB se aproxima das balanceadas?} Em entradas sem ordenação que não formam cadeias longas, a ABB pode obter altura e tempo próximos às balanceadas; o quadro apresenta a amostra embaralhada. Com chaves distintas em ordem crescente, a ABB degenera e passa a percorrer uma cadeia, enquanto AVL e rubro-negra mantêm altura logarítmica. A tabela ordenada contrasta essas medidas e registra que a base oferece 25034 chaves distintas, insuficientes para executar o caso solicitado de 50000.
 
 \paragraph{Rotações e recolors afetam busca?} Elas acrescentam trabalho durante a construção, como mostram as colunas de BUILD\_MS, rotações e recolors. Depois da construção, a busca percorre a altura resultante; o histórico de reparos não é repetido.
 

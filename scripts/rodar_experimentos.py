@@ -342,33 +342,58 @@ def run_degenerate(args):
         try:
             for row in rows:
                 value = row["asteroid_designation"]
-                if value not in seen:
+                if value and value not in seen:
                     seen.add(value)
                     selected.append(row)
-                    if len(selected) >= min(50000, total):
+                    if len(selected) >= 50000:
                         break
         finally:
             stream.close()
         selected.sort(key=lambda row: row["asteroid_designation"].encode("utf-8"))
-        sizes = sorted(set(n for n in (1000, 10000, 50000) if n <= len(selected)))
+        requested_sizes = (1000, 10000, 50000)
+        available = len(selected)
         path = ROOT / "resultados/degeneracao_abb.csv"
         with path.open("w", newline="", encoding="utf-8") as output:
-            writer = csv.DictWriter(output, fieldnames=("size", "status", "TREE_HEIGHT", "INSERT_COMPARISONS", "BUILD_MS"),
+            fields = ("size", "tree", "repetition", "status", "available_distinct",
+                      "TREE_HEIGHT", "INSERT_COMPARISONS", "BUILD_MS", "timeout_seconds", "detail")
+            writer = csv.DictWriter(output, fieldnames=fields,
                                     lineterminator="\n")
             writer.writeheader()
-            for size in sizes:
+            for size in requested_sizes:
+                if size > available:
+                    for tree in TREES:
+                        writer.writerow({"size": size, "tree": tree, "repetition": "",
+                            "status": "UNAVAILABLE", "available_distinct": available,
+                            "timeout_seconds": args.degenerate_timeout,
+                            "detail": f"apenas {available} designações distintas não vazias na base"})
+                    output.flush()
+                    continue
                 input_path = temp / f"sorted_{size}.csv"
                 write_rows(input_path, headers, selected[:size])
-                index_path = temp / f"sorted_{size}.idx"
-                command = [str(binary), "--mode", "index", "--reader", "nasa", "--input", str(input_path),
-                           "--tree", "abb", "--key", "asteroid_designation", "--index", str(index_path), "--limit", "0"]
-                try:
-                    parsed = run(command, args.degenerate_timeout)
-                    writer.writerow({"size": size, "status": "OK", **{name: parsed.get(name, "") for name in
-                        ("TREE_HEIGHT", "INSERT_COMPARISONS", "BUILD_MS")}})
-                except subprocess.TimeoutExpired:
-                    writer.writerow({"size": size, "status": "TIMEOUT"})
-                output.flush()
+                for repetition in range(10):
+                    order = TREES[repetition % 3:] + TREES[:repetition % 3]
+                    print(f"degeneração: N={size}, repetição {repetition + 1}/10", flush=True)
+                    for tree in order:
+                        index_path = temp / f"sorted_{size}_{tree}_{repetition}.idx"
+                        command = [str(binary), "--mode", "index", "--reader", "nasa",
+                                   "--input", str(input_path), "--tree", tree,
+                                   "--key", "asteroid_designation", "--index", str(index_path),
+                                   "--limit", "0"]
+                        row = {"size": size, "tree": tree, "repetition": repetition + 1,
+                               "available_distinct": available,
+                               "timeout_seconds": args.degenerate_timeout}
+                        try:
+                            parsed = run(command, args.degenerate_timeout)
+                            row.update(status="OK", detail="")
+                            row.update({name: parsed.get(name, "") for name in
+                                        ("TREE_HEIGHT", "INSERT_COMPARISONS", "BUILD_MS")})
+                        except subprocess.TimeoutExpired:
+                            row.update(status="TIMEOUT", detail="limite por execução excedido")
+                        writer.writerow(row)
+                        output.flush()
+            if available < 50000:
+                print(f"N=50000 indisponível: apenas {available} designações distintas não vazias.",
+                      flush=True)
 
 
 def main():
@@ -382,9 +407,14 @@ def main():
     parser.add_argument("--skip-full", action="store_true",
                         help="omitir a base completa; útil para validar o pipeline")
     parser.add_argument("--skip-degenerate", action="store_true")
+    parser.add_argument("--degenerate-only", action="store_true",
+                        help="executar apenas o cenário ordenado das árvores")
     args = parser.parse_args()
     args.asteroids = args.asteroids.resolve()
     args.games = args.games.resolve()
+    if args.degenerate_only:
+        run_degenerate(args)
+        return
     run_experiments(args)
     if not args.skip_degenerate:
         run_degenerate(args)

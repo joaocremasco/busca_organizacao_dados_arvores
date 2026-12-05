@@ -369,6 +369,51 @@ def statistical_table(tests, out):
                  "l r l l r l r r r r r r r r r l", scale=True)
 
 
+def summarize_degeneracy(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        groups[(row["size"], row["tree"])].append(row)
+    summary = []
+    for (size, tree), group in sorted(groups.items(), key=lambda item: (int(item[0][0]), item[0][1])):
+        statuses = [row["status"] for row in group]
+        ok_rows = [row for row in group if row["status"] == "OK"]
+        timeout_rows = [row for row in group if row["status"] == "TIMEOUT"]
+        unavailable = any(row["status"] == "UNAVAILABLE" for row in group)
+        item = {"size": size, "tree": tree,
+                "status": "UNAVAILABLE" if unavailable else
+                          "TIMEOUT" if not ok_rows and timeout_rows else
+                          "PARTIAL" if timeout_rows else "OK",
+                "available_distinct": group[0].get("available_distinct", ""),
+                "success_runs": len(ok_rows), "timeout_runs": len(timeout_rows),
+                "requested_runs": 10}
+        for metric in ("TREE_HEIGHT", "INSERT_COMPARISONS", "BUILD_MS"):
+            values = [float(row[metric]) for row in ok_rows if row.get(metric)]
+            item[f"mean_{metric}"] = statistics.mean(values) if values else ""
+            item[f"stddev_{metric}"] = statistics.stdev(values) if len(values) > 1 else (
+                0.0 if values else "")
+        summary.append(item)
+    return summary
+
+
+def degeneration_table(summary, out):
+    rows = []
+    for row in summary:
+        count = (f"OK {row['success_runs']}/10; TIMEOUT {row['timeout_runs']}"
+                 if row["status"] in ("OK", "PARTIAL", "TIMEOUT") else row["status"])
+        values = []
+        for metric in ("TREE_HEIGHT", "INSERT_COMPARISONS", "BUILD_MS"):
+            mean, sd = row[f"mean_{metric}"], row[f"stddev_{metric}"]
+            values.append(f"{fmt_mean(mean, 2)} $\\pm$ {fmt_mean(sd, 2)}" if mean != "" else "—")
+        rows.append([row["size"], latex_escape(row["tree"]), count,
+                     row["available_distinct"], *values])
+    render_table(out/"tabela_degeneracao_abb.tex",
+                 "Degeneração com asteroid\\_designation da base asteroids; chaves distintas em ordem crescente; "
+                 "N, árvore e repetições por linha; BUILD\\_MS em ms; métricas como média $\\pm$ desvio padrão.",
+                 "tab:degeneration", ["N solicitado", "Árvore", "Execuções", "Distintas disponíveis",
+                                      "Altura", "Comparações", "BUILD\\_MS"], rows,
+                 "r l l r r r r", scale=True)
+
+
 def panel_svg(lines, x, y, width, height, title, x_label, y_label, series, logarithmic=False):
     left, right, top, bottom = 65, 20, 55, 85
     plot_w, plot_h = width-left-right, height-top-bottom
@@ -493,16 +538,22 @@ def main():
     search = grouped_summary(search_raw,
         ["dataset", "size", "search_type", "key", "query_count", "tree"], SEARCH_METRICS)
     tests = paired_t_tests(search_raw)
+    degeneracy_path = args.data_dir/"degeneracao_abb.csv"
+    degeneracy = summarize_degeneracy(load_csv(degeneracy_path)) if degeneracy_path.is_file() else []
     write_csv(args.data_dir/"resumo_construcao.csv", build,
               ("dataset", "size", "tree", "key", "metric", "mean", "stddev", "runs", "reference"))
     write_csv(args.data_dir/"resumo_busca.csv", search,
               ("dataset", "size", "search_type", "key", "query_count", "tree", "metric", "mean", "stddev", "runs", "reference"))
     write_csv(args.data_dir/"resumo_testes_pareados.csv", tests,
               ("dataset", "size", "search_type", "key", "query_count", "pair", "repetitions", "first_mean_ms", "second_mean_ms", "mean_difference_ms", "sd_difference_ms", "t", "p_value", "reject_h0"))
+    if degeneracy:
+        write_csv(args.data_dir/"resumo_degeneracao_abb.csv", degeneracy)
     build_tables(build, ROOT/"docs/build")
     search_tables(build, search, ROOT/"docs/build")
     tree_comparison_table(build, search, ROOT/"docs/build")
     statistical_table(tests, ROOT/"docs/build")
+    if degeneracy:
+        degeneration_table(degeneracy, ROOT/"docs/build")
     make_required_plots(build, search, args.output_dir)
     print(f"Resumos CSV salvos em {args.data_dir}; {len(tests)} testes t pareados gerados.")
 
