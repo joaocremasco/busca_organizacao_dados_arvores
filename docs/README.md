@@ -16,4 +16,4 @@ pdflatex -interaction=nonstopmode -halt-on-error relatorio.tex
 pdflatex -interaction=nonstopmode -halt-on-error relatorio.tex
 ```
 
-O script de análise gera os arquivos auxiliares em `docs/build/`. Se matplotlib estiver instalado, gera PNG e PDF; sem ele, gera SVG pela biblioteca padrão e converte os gráficos para PDF quando `rsvg-convert` estiver disponível.
+O script de análise grava os resumos completos por configuração em `resultados/resumo_construcao.csv`, `resultados/resumo_busca.csv` e `resultados/resumo_testes_pareados.csv`. As tabelas compactas do relatório e os gráficos PDF são gerados em `docs/build/`; os três gráficos usam SVG da biblioteca padrão convertido por `rsvg-convert`.

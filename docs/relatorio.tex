@@ -7,15 +7,20 @@
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{float}
-\usepackage{longtable}
-\geometry{margin=2.5cm}
+\usepackage{caption}
+\geometry{margin=2.1cm}
+\DeclareCaptionLabelSeparator{travessao}{\space---\space}
+\captionsetup{labelsep=travessao}
 \newcommand{\TODO}[1]{\textbf{[TODO: #1]}}
+\newcommand{\tabula}[1]{\IfFileExists{build/#1.tex}{\input{build/#1.tex}}{\TODO{gerar #1 com docs/figs.py}}}
 \newcommand{\grafico}[2]{%
+  \clearpage
   \IfFileExists{build/graficos/#1.pdf}{%
-    \begin{figure}[H]\centering
-    \includegraphics[width=0.9\textwidth]{build/graficos/#1.pdf}
-    \caption{#2}\end{figure}%
+    \begin{figure}[p]\centering
+    \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{build/graficos/#1.pdf}
+    \caption{#2}\label{fig:#1}\end{figure}%
   }{\TODO{gerar o gráfico #1}}%
+  \clearpage
 }
 \title{Projeto 2: Índices em Árvores de Busca}
 \author{SCC0202 -- Algoritmos e Estruturas de Dados I}
@@ -25,98 +30,71 @@
 \maketitle
 
 \section{Objetivo e escolhas de implementação}
-O programa indexa os CSVs do Projeto 1 sem armazenar a base inteira. O leitor devolve um registro de cada vez e reutiliza o buffer de campos. A árvore mantém uma chave textual por nó e um vetor de offsets em bytes para todas as linhas com aquele valor. O leitor ignora linhas totalmente vazias, preserva valores ausentes como strings vazias e entende aspas, delimitadores citados e quebras de linha citadas.
+O programa constrói índices para duas bases CSV sem manter a base inteira em memória. O leitor processa um registro por vez e conserva os campos em um buffer reutilizado. Cada nó contém uma chave textual e os offsets em bytes de todos os registros com aquele valor. A ABB, a AVL e a rubro-negra são TADs distintos; a ABB usa operações iterativas para percorrer, persistir e destruir árvores profundas.
 
-ABB, AVL e rubro-negra são TADs distintos. A ABB pode ficar degenerada, mas suas operações de percurso, leitura, gravação e destruição são iterativas para não estourar a pilha. A AVL grava altura por nó; a rubro-negra grava a cor de cada nó e calcula a altura ao final. As três mantêm um único nó por chave distinta.
+As consultas comparam strings por igualdade exata. Chaves repetidas compartilham um nó e mantêm todos os offsets. Busca simples usa um índice; busca complexa combina dois índices ou mais por união e elimina duplicatas pela posição física do registro. A saída recupera os registros diretamente por offset.
 
-As chaves são strings e as consultas usam igualdade exata com \texttt{strcmp}. Não há conversão numérica: \texttt{2020}, \texttt{2020.0} e \texttt{02020} são chaves diferentes. Colunas multivaloradas, como \texttt{Genres}, são indexadas como o texto completo; \texttt{Action} não equivale a \texttt{Action,Indie}.
+\section{Índice persistido e métricas}
+O índice usa a assinatura \texttt{AED1IDX4}. Inteiros de 32 e 64 bits são serializados em little-endian, sem persistir ponteiros. O arquivo registra árvore, chave, nome e tamanho da base, contagens de registros e chaves distintas e checksum FNV-1a amostrado. Na carga, são verificados metadados, offsets, ordenação e invariantes de balanceamento. A amostragem cobre cabeçalho, extremidades e blocos distribuídos; uma alteração fora das regiões amostradas pode não ser detectada.
 
-\section{Formato persistido do índice}
-O índice usa a assinatura de oito bytes \texttt{AED1IDX4}, seguida dos campos abaixo. Os inteiros de 32 e 64 bits são serializados byte a byte em little-endian. Nenhum ponteiro de memória é persistido.
-\begin{center}
-\begin{tabular}{ll}
-\toprule
-Campo & Representação \\
-\midrule
-Versão do formato & $u32$, atualmente 4 \\
-Tipo de árvore & $u32$: ABB, AVL ou rubro-negra \\
-Tipo de chave & $u32$: 1 para string \\
-Nome da chave & comprimento $u32$ e bytes \\
-Nome-base do CSV & comprimento $u32$ e bytes \\
-Tamanho do CSV & $u64$ bytes \\
-Registros indexados & $u64$ \\
-Chaves distintas & $u64$ \\
-Checksum do CSV & FNV-1a de 64 bits \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-O checksum FNV-1a de 64 bits combina o cabeçalho, os primeiros e últimos 4096 bytes e até oito blocos espaçados no meio do CSV. A amostragem detecta alterações comuns sem ler a base inteira, mas uma mudança fora dos trechos amostrados pode não ser detectada. Na carga, validam-se nome-base, tamanho e checksum; depois validam-se offsets, contagem de registros, número de chaves distintas, ordenação da árvore e os invariantes de balanceamento aplicáveis. Cada nó guarda um marcador de presença, a chave e a coleção de offsets. AVL também guarda sua altura em $u32$; rubro-negra guarda sua cor em um byte. Filhos são serializados em pré-ordem com marcadores de presença.
-
-\section{Convenções e métricas}
-A altura é medida em nós: árvore vazia tem altura zero e folha tem altura um. Uma rotação dupla soma duas rotações elementares. Recolors contam apenas mudanças efetivas; a cor inicial do nó recém-criado não é contada. \texttt{INSERT\_COMPARISONS} soma comparações durante inserções. \texttt{SEARCH\_COMPARISONS} é contado localmente durante buscas e não altera o TAD.
-
-\texttt{MATCHED\_OFFSETS} soma os tamanhos dos vetores retornados por todas as linhas de consulta, incluindo chaves repetidas e sobreposição entre índices. \texttt{OUTPUT\_RECORDS} conta offsets únicos exportados. A aplicação insere todos os offsets retornados em um vetor comum, que é ordenado por offset e deduplicado antes da exportação. \texttt{SEARCH\_MS} cobre somente chamadas à árvore. \texttt{DEDUP\_MS}, \texttt{FETCH\_MS} e \texttt{WRITE\_MS} separam união, leitura direta do CSV e gravação. \texttt{READ\_MS} e \texttt{INSERT\_MS} são medidos por registro, portanto incluem o pequeno custo das chamadas ao relógio. O relógio é \texttt{clock()}, que mede tempo de CPU, e não tempo de parede. O acesso com \texttt{fseek}/\texttt{ftell} depende de \texttt{long}; em sistemas com \texttt{long} de 32 bits, offsets acima de aproximadamente 2 GiB não são suportados.
+A altura é contada em nós: árvore vazia tem altura zero e folha, um. Rotações duplas contam duas rotações elementares; recolors contam apenas mudanças efetivas. \texttt{SEARCH\_MS} mede chamadas às árvores; \texttt{LOAD\_INDEX\_MS}, \texttt{FETCH\_MS} e \texttt{WRITE\_MS} separam carga, leitura por offset e gravação. O relógio \texttt{clock()} mede tempo de CPU. O acesso usa \texttt{fseek}/\texttt{ftell}; assim, o limite de offset depende da largura de \texttt{long}.
 
 \section{Complexidade}
-Se $D$ é o número de chaves distintas e $N$ o número de registros, a busca e inserção na ABB custam $O(h)$, em que $h$ é a altura. Com ordem de inserção aleatória, a altura esperada é $O(\log D)$; no pior caso, chaves em ordem crescente ou decrescente formam uma cadeia, com custo $O(D)$. Construir a ABB custa $O(N\log D)$ em ordem de inserção favorável, mas chega a $O(ND)$, ou $O(N^2)$ quando todas as chaves são distintas e inseridas em ordem.
+Se $D$ é o número de chaves distintas, uma operação na ABB custa $O(h)$, onde $h$ é a altura; no caso médio de entrada sem ordem, espera-se $O(\log D)$, mas uma sequência ordenada pode produzir $O(D)$ por operação. AVL e rubro-negra limitam a altura a $O(\log D)$. Construir as árvores custa $O(N\log D)$ em condições balanceadas e a ABB pode chegar a $O(ND)$, ou $O(N^2)$ quando todas as chaves são distintas.
 
-AVL e rubro-negra mantêm altura $O(\log D)$ no pior caso. Busca e inserção custam $O(\log D)$ por registro consultado/inserido e a construção custa $O(N\log D)$. Uma chave repetida não cria nó nem rotação; a busca para localizar o nó continua custando $O(\log D)$ e anexar o offset custa $O(1)$ amortizado no vetor dinâmico. O armazenamento é $O(D+N)$, contando os nós e todos os offsets.
+Chaves repetidas não criam nós nem rotações; anexar offsets custa $O(1)$ amortizado após localizar o nó. Para $Q$ chaves consultadas, as buscas custam $O(Qh)$. A união, ordenação e deduplicação dos $M$ offsets custa $O(M\log M)$ no pior caso. Em seguida, o programa reposiciona o arquivo para ler os registros únicos.
 
-Para $Q$ chaves consultadas, a busca nas árvores custa $O(Qh)$ no total. Se as chaves encontradas apontam para $M$ offsets, mesclar e ordenar os resultados custa $O(M\log M)$ no pior caso. A aplicação busca registros por posicionamento no offset: cada acesso envolve um reposicionamento no arquivo e a leitura dos bytes do registro, seguida da escrita desses bytes. Durante a coleta, o campo \texttt{Cached} de \texttt{/proc/meminfo} indicava aproximadamente 5,9 GiB; assim, \texttt{FETCH\_MS} representa leitura com cache, não disco frio. O custo físico de seeks e do volume transferido não é representado completamente pela complexidade assintótica.
+\section{Protocolo experimental}
+Os experimentos usam as bases locais do Projeto 1, amostras reservoir com semente fixa e a base integral. Cada configuração usa dez repetições, com a ordem das árvores alternada. A busca simples testa lotes de 1, 10, 100 e 1000 chaves; a complexa testa 10, 100 e 1000 chaves em duas colunas. Os mesmos registros e consultas são usados nas três árvores, e os arquivos de saída são comparados por MD5.
 
-\section{Discussão das estruturas}
-\subsection{Quando a ABB se aproxima das balanceadas?}
-Na amostra de 10000 asteroides indexada por \texttt{year}, a ABB teve altura 12, contra 7 nas duas árvores balanceadas. Na base integral, com 89227 registros, a altura da ABB chegou a 81, enquanto AVL e rubro-negra tiveram alturas 7 e 10; a ABB também fez 2886755 comparações de inserção, contra 431879 na AVL. No cenário ordenado com 10000 designações distintas, a ABB atingiu altura 10000 e 49995000 comparações, e a construção levou 1139,895 ms. Portanto, a proximidade depende da ordem e da distribuição das chaves; a implementação iterativa permite concluir esse caso sem recursão profunda, mas não elimina seu custo quadrático.
+As tabelas principais mostram média e desvio padrão dos tempos e médias das contagens. Para manter a comparação legível, construção apresenta uma chave de baixa e uma de alta cardinalidade por base; busca simples usa as mesmas chaves e um tamanho representativo. As tabelas completas por configuração ficam em \texttt{resultados/resumo\_construcao.csv}, \texttt{resultados/resumo\_busca.csv} e \texttt{resultados/resumo\_testes\_pareados.csv}. O resumo do equipamento, compilador e condições da coleta está em \texttt{resultados/ambiente.txt}.
 
-\subsection{Efeito de rotações e recolors}
-Na construção integral de asteroides por \texttt{year}, a AVL fez 74 rotações e a rubro-negra fez 71 rotações e 351 recolors; a ABB não fez reparos e terminou com altura 81, contra 7 e 10. Os tempos médios foram 283,073 ms para AVL, 292,970 ms para rubro-negra e 335,484 ms para ABB. As operações de reparo têm custo durante inserção, mas mantêm a altura menor; nas buscas posteriores contam a altura final e as comparações, não o histórico de rotações e recolors.
-
-\subsection{Mais chaves simples ou complexas}
-Na busca simples por \texttt{year} em asteroides com $N=10000$, elevar o lote de 1 para 1000 chaves elevou o tempo médio de árvore de 0,0008--0,0010 ms para 0,114--0,184 ms, conforme a árvore. Com 1000 chaves, a consulta complexa por \texttt{year} e \texttt{on\_sentry\_list} retornou em média 2508170 offsets brutos e 10000 registros únicos, enquanto a simples retornou 126624 offsets brutos. A busca na árvore complexa ficou entre 0,094 e 0,118 ms. O número de consultas cresce aproximadamente de forma linear no trabalho de busca, mas o volume de offsets e a sobreposição entre índices determinam o custo adicional da união e da deduplicação.
-
-\subsection{Quando o arquivo domina?}
-Em games, com $N=10000$ e 1000 consultas simples por \texttt{Genres}, a busca na árvore levou em média 0,245--0,366 ms, enquanto buscar os registros no CSV levou 89,244--93,894 ms; a gravação levou 14,977--16,377 ms e o total, 117,846--124,259 ms. Foram encontrados 10893 offsets, que resultaram em 6071 registros únicos. Nesse cenário, leitura e gravação custaram muito mais que a árvore; a leitura ocorreu com cache de arquivos disponível e não representa uma execução em disco frio. Deduplicar offsets evita reler e regravar registros apontados por consultas repetidas ou por índices diferentes.
-
-\subsection{Consistência entre repetições e bases}
-Os tempos foram medidos em dez repetições e a ordem das árvores foi rotacionada. A árvore mais rápida variou entre base, coluna e tamanho. Na base integral de asteroides, a construção de \texttt{year} foi mais rápida na AVL (283,073 ms), seguida da rubro-negra (292,970 ms) e da ABB (335,484 ms); em games integral, para \texttt{Genres}, as médias ficaram próximas: 3189,159 ms, 3207,720 ms e 3212,755 ms, respectivamente. As saídas de cada configuração tiveram MD5 igual entre as três árvores.
-
-O teste pareado foi aplicado a duas configurações representativas: busca complexa de 10 chaves em asteroides, $N=1000$, e busca simples de 1000 chaves por \texttt{Release date} em games, $N=50000$. Nos quatro pares comparados, os valores-p ficaram entre 0,146 e 0,838 e não houve rejeição de $H_0$ a 5\%. Isso não demonstra equivalência entre as estruturas; apenas indica que essas duas configurações, com dez repetições, não detectaram diferença pelo teste. A coleta ocorreu em uma máquina, e frequência dinâmica, cache e carga concorrente podem afetar os tempos.
-
-\section{Protocolo experimental e resultados}
-As medições foram feitas nas bases locais do Projeto 1. O script seleciona registros por reservoir sampling, embaralha a amostra e fixa a semente em 20261125. São usados tamanhos de 1000, 10000, 50000, 100000 registros e a base completa, removendo tamanhos repetidos quando a base é menor. Cada configuração tem dez repetições. As buscas simples consultam 1, 10, 100 e 1000 chaves; as complexas consultam 10, 100 e 1000 chaves em duas colunas. As chaves incluem valores presentes, inexistentes e repetidos. São indexadas colunas de baixa e alta cardinalidade, incluindo \texttt{asteroid\_designation} e \texttt{AppID}. A ordem das árvores é rotacionada entre repetições. As saídas são comparadas por MD5 em cada repetição. O cenário de degeneração insere até 50000 chaves distintas da ABB em ordem crescente e aplica timeout por execução.
-
-Os tamanhos e as colunas usados em cada figura são identificados na legenda e nos eixos. Os CSVs brutos e o ambiente de execução estão em \texttt{resultados/}; as tabelas e os gráficos auxiliares são gerados em \texttt{docs/build/}.
-
-O experimento foi executado em Linux x86\_64, kernel 6.18.65-1-lts, GCC 16.2.1 e flags \texttt{-std=c99 -Wall -Wextra -Wpedantic -O2}, em Intel Core i5-10210U. A coleta foi feita em uma única máquina; variação de frequência, cache e carga concorrente continuam sendo possíveis fontes de ruído.
-
+\section{Resultados}
 \subsection{Construção}
-\IfFileExists{build/tabela_construcao.tex}{\input{build/tabela_construcao.tex}}{\TODO{executar docs/figs.py para inserir a tabela de construção}}
+As tabelas incluem o número indexado, chaves distintas, tempo de construção, comparações, rotações, recolors e altura. BUILD\_MS é apresentado como média $\pm$ desvio padrão; as contagens são médias.
+
+\tabula{tabela_construcao_asteroids}
+\tabula{tabela_construcao_games}
 
 \subsection{Busca simples e complexa}
-\IfFileExists{build/tabela_busca.tex}{\input{build/tabela_busca.tex}}{\TODO{executar docs/figs.py para inserir as tabelas de busca}}
+Busca simples compara tempos de árvore e comparações por quantidade de chaves. A tabela complexa apresenta a união de duas colunas e explicita o par consultado.
 
-\subsection{Estatística pareada}
-Para as diferenças pareadas $d_i=x_i^{(A)}-x_i^{(B)}$, calcula-se $\bar d$, o desvio padrão amostral $s_d$ e $t=\bar d/(s_d/\sqrt{r})$. A diferença percentual entre as médias é $(\bar x_A-\bar x_B)/\bar x_B\times100$, usando o segundo método do par como referência. Para dez repetições, o valor crítico bilateral a 5\% com nove graus de liberdade é 2,262. Rejeita-se $H_0$ quando $|t|>2,262$. A análise calcula sempre o valor-p pela CDF da distribuição t, usando apenas a biblioteca padrão.
+\tabula{tabela_busca_simples_asteroids}
+\tabula{tabela_busca_simples_games}
+\tabula{tabela_busca_complexa}
 
-Os testes pareados e seus valores-p são gerados em \texttt{docs/build/testes\_pareados.tex}. Os tempos \texttt{SEARCH\_MS} são impressos com três casas decimais, então valores muito pequenos podem aparecer como zero ou empatar após arredondamento. As conclusões devem se apoiar também nas contagens de comparações, que não dependem da resolução do relógio.
+\subsection{Custo de arquivo}
+Os tempos de carga do índice, leitura dos registros, gravação e total separam o trabalho nas árvores do acesso à base. As linhas usam uma quantidade representativa de consultas e informam modalidade e chave.
 
-\IfFileExists{build/testes_pareados.tex}{\input{build/testes_pareados.tex}}{\TODO{arquivo de teste pareado ausente}}
+\tabula{tabela_custo_arquivo}
+
+\subsection{Comparação estatística}
+O teste t pareado compara ABB com AVL e AVL com rubro-negra em duas configurações representativas, com as mesmas consultas e dez repetições. O teste usa nível de significância de 5\%; $p<0{,}05$ levaria à rejeição de $H_0$. A diferença percentual toma o segundo método do par como referência. Os valores-p e médias estão na tabela.
+
+\tabula{tabela_testes_pareados}
 
 \subsection{Gráficos}
-\grafico{construcao_asteroids_year}{Base asteroides, chave year; BUILD\_MS em ms por quantidade de registros N indicada no eixo horizontal.}
-\grafico{construcao_games_Genres}{Base games, chave Genres; BUILD\_MS em ms por quantidade de registros N indicada no eixo horizontal.}
-\grafico{busca_simple_asteroids}{Base asteroides; busca simples; SEARCH\_MS em ms por quantidade de chaves consultadas, médias das configurações N da tabela.}
-\grafico{busca_complex_asteroids}{Base asteroides, chaves year e on\_sentry\_list; SEARCH\_MS em ms por quantidade de chaves, médias das configurações N da tabela.}
-\grafico{busca_simple_games}{Base games; busca simples; SEARCH\_MS em ms por quantidade de chaves consultadas, médias das configurações N da tabela.}
-\grafico{busca_complex_games}{Base games, chaves Genres e Release date; SEARCH\_MS em ms por quantidade de chaves, médias das configurações N da tabela.}
-\grafico{operacoes_insert_comparisons_asteroids_year}{Base asteroides, chave year; comparações de inserção por BUILD\_MS (ms), com N indicado pelos pontos da amostra.}
-\grafico{operacoes_rotations_asteroids_year}{Base asteroides, chave year; rotações por BUILD\_MS (ms), com N indicado pelos pontos da amostra.}
-\grafico{operacoes_tree_height_games_Genres}{Base games, chave Genres; altura em nós por BUILD\_MS (ms), com N indicado pelos pontos da amostra.}
-\grafico{custo_load_index_ms_simple_asteroids}{Base asteroides; busca simples; carga do índice em ms por quantidade de chaves e configuração N.}
-\grafico{custo_fetch_ms_simple_asteroids}{Base asteroides; busca simples; FETCH\_MS em ms por quantidade de chaves e configuração N.}
-\grafico{custo_write_ms_simple_asteroids}{Base asteroides; busca simples; WRITE\_MS em ms por quantidade de chaves e configuração N.}
-\grafico{custo_total_ms_simple_asteroids}{Base asteroides; busca simples; TOTAL\_MS em ms por quantidade de chaves e configuração N.}
-\grafico{custo_total_ms_complex_games}{Base games, chaves Genres e Release date; TOTAL\_MS em ms por quantidade de chaves e configuração N.}
+\grafico{construcao_por_tamanho}{Construção nas bases asteroids (chave \texttt{asteroid\_designation}) e games (chave \texttt{AppID}); tamanhos $N$ indicados no eixo horizontal; BUILD\_MS em milissegundos, média e desvio padrão das dez repetições.}
+\grafico{busca_simples_por_chaves}{Busca simples nas bases asteroids (\texttt{asteroid\_designation}) e games (\texttt{AppID}), com $N=10000$; SEARCH\_MS em milissegundos por número de chaves, média e desvio padrão.}
+\grafico{busca_complexa_por_chaves}{Busca complexa nas bases asteroids (\texttt{year} e \texttt{on\_sentry\_list}) e games (\texttt{Genres} e \texttt{Release date}), com $N=10000$; SEARCH\_MS em milissegundos por número total de chaves, média e desvio padrão.}
+
+\section{Discussão}
+\subsection{Onde cada árvore ganha e perde}
+O quadro compara as mesmas amostras embaralhadas, por tamanho, chave e quantidade de consultas. A coluna de vantagem marca as menores métricas observadas; a tabela preserva também os valores que mostram custos de compensação. Entrada ordenada é discutida junto ao cenário de degeneração.
+
+\tabula{tabela_quadro_arvores}
+
+Na chave de baixa cardinalidade, as árvores encontram poucas chaves distintas e as medidas de altura e comparações tendem a se aproximar. Na chave de alta cardinalidade, o quadro permite observar o custo das rotações e recolors frente à altura, comparações, construção e busca. Nenhuma árvore vence todas as métricas e configurações.
+
+\subsection{Respostas às perguntas do projeto}
+\paragraph{Quando a ABB se aproxima das balanceadas?} Em entradas sem ordenação que não formam cadeias longas, a ABB pode obter altura e tempo próximos às balanceadas; o quadro apresenta a amostra embaralhada. Com chaves distintas em ordem crescente, a ABB degenera e passa a percorrer uma cadeia, enquanto AVL e rubro-negra mantêm altura logarítmica. O tamanho máximo possível desse ensaio depende da cardinalidade disponível na coluna escolhida.
+
+\paragraph{Rotações e recolors afetam busca?} Elas acrescentam trabalho durante a construção, como mostram as colunas de BUILD\_MS, rotações e recolors. Depois da construção, a busca percorre a altura resultante; o histórico de reparos não é repetido.
+
+\paragraph{Mais chaves simples ou complexas?} Aumentar $Q$ eleva o número de buscas em ambas as modalidades. Na complexa, as chaves são distribuídas entre índices e os offsets são unidos; sobreposição e quantidade de resultados alteram o trabalho posterior à árvore. As tabelas e os gráficos permitem separar SEARCH\_MS das demais etapas.
+
+\paragraph{Quando o arquivo domina? O que muda com duplicatas?} Quando FETCH\_MS e WRITE\_MS são maiores que SEARCH\_MS, ler e gravar registros domina o tempo observado. Deduplicar por offset limita acessos e saídas repetidas; MATCHED\_OFFSETS e OUTPUT\_RECORDS distinguem o volume bruto dos registros únicos.
+
+\paragraph{Os resultados são consistentes?} A alternância da ordem e as dez repetições reduzem dependência de uma execução isolada; médias, desvios e testes pareados mostram a variabilidade observada. Não rejeitar $H_0$ não prova equivalência. Os resultados também dependem da cardinalidade, do cache, do tamanho dos registros e das condições de uma única máquina.
 
 \end{document}
