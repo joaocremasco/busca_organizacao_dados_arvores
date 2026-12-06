@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#define MAX_ITEM_OFFSETS UINT64_C(10000000)
 #define MAX_ITEM_KEY_BYTES 1048576U
 #define SERIALIZED_OFFSET_BYTES 8U
 
@@ -30,6 +29,7 @@ bool item_append(ITEM *item, uint64_t offset) {
         size_t capacity = item->offset_capacity == 0 ? 4 : item->offset_capacity * 2;
         uint64_t *grown;
         if (capacity < item->offset_capacity) return false;
+        if (capacity > SIZE_MAX / sizeof(*grown)) return false;
         grown = realloc(item->offsets, capacity * sizeof(*grown));
         if (grown == NULL) return false;
         item->offsets = grown;
@@ -72,8 +72,7 @@ bool item_read(FILE *file, ITEM *item, uint64_t data_size,
     uint64_t offset_count;
     if (!read_u64(file, &offset_count) || offset_count == 0) return false;
     uint64_t remaining;
-    if (offset_count > MAX_ITEM_OFFSETS ||
-        !file_remaining(file, &remaining) || key_length > remaining) return false;
+    if (!file_remaining(file, &remaining) || key_length > remaining) return false;
     remaining -= key_length;
     if (offset_count > remaining / SERIALIZED_OFFSET_BYTES ||
         offset_count > (uint64_t)(size_t)-1 / sizeof(*item->offsets))

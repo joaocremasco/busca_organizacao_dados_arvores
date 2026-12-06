@@ -7,6 +7,7 @@
 
 #define KEY_COUNT 700
 #define KEY_BUFFER_SIZE 32U
+#define LARGE_OFFSET_COUNT UINT64_C(10000001)
 
 static unsigned int next_random(unsigned int *state) {
     *state = *state * 1103515245U + 12345U;
@@ -76,12 +77,49 @@ static bool test_tree(TREE_KIND kind) {
     return ok;
 }
 
+static bool test_large_offset_item(TREE_KIND kind) {
+    TREE *tree = tree_create(kind);
+    TREE *copy = NULL;
+    FILE *file = tmpfile();
+    uint64_t records = 0;
+    TREE_OFFSETS found;
+    uint64_t i;
+    bool ok = tree != NULL && file != NULL;
+
+    for (i = 0; ok && i < LARGE_OFFSET_COUNT; i++)
+        ok = tree_insert(tree, "same-key", i);
+    if (ok) ok = tree_write(file, tree);
+    if (ok) {
+        rewind(file);
+        copy = tree_read(file, kind, UINT64_MAX, &records);
+        ok = copy != NULL && records == LARGE_OFFSET_COUNT &&
+             tree_stats(copy).distinct == 1 &&
+             tree_find(copy, "same-key", &found, NULL) &&
+             found.count == (size_t)LARGE_OFFSET_COUNT &&
+             found.items[0] == 0 &&
+             found.items[(size_t)LARGE_OFFSET_COUNT - 1] ==
+                 LARGE_OFFSET_COUNT - 1;
+    }
+
+    tree_destroy(&tree);
+    tree_destroy(&copy);
+    if (file != NULL) fclose(file);
+    return ok;
+}
+
 int main(void) {
     TREE_KIND kinds[] = {TREE_ABB, TREE_AVL, TREE_RB};
     size_t i;
     for (i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++) {
         if (!test_tree(kinds[i])) {
             fprintf(stderr, "roundtrip falhou para árvore %u\n", (unsigned int)kinds[i]);
+            return 1;
+        }
+    }
+    for (i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++) {
+        if (!test_large_offset_item(kinds[i])) {
+            fprintf(stderr, "roundtrip com muitos offsets falhou para árvore %u\n",
+                    (unsigned int)kinds[i]);
             return 1;
         }
     }
