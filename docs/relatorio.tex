@@ -29,6 +29,15 @@
 \begin{document}
 \maketitle
 
+\noindent\textbf{Integrantes:} \\[0.3em]
+\begin{tabular}{r @{ -- } l}
+    17881457 & Bernardo Schramm Schutz Machado \\
+    17899853 & João Pedro Cremasco Luiz \\
+    15580336 & Thomas Riki Hashima
+\end{tabular}
+
+\vspace{0.8em}
+
 \section{Objetivo e escolhas de implementação}
 O programa constrói índices para duas bases CSV sem manter a base inteira em memória. O leitor processa um registro por vez e conserva os campos em um buffer reutilizado. Cada nó contém uma chave textual e os offsets em bytes de todos os registros com aquele valor. A ABB, a AVL e a rubro-negra são TADs distintos; a ABB usa operações iterativas para percorrer, persistir e destruir árvores profundas.
 
