@@ -4,6 +4,9 @@
 *.o
 /indices/*
 !/indices/.gitkeep
+/dados/games.csv
+/games.csv
+/asteroid_dataset_20251019.csv
 /docs/build/
 /docs/*.aux
 /docs/*.log
