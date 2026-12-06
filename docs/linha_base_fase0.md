@@ -19,4 +19,4 @@ Contagens da indexação:
 
 Contagens comuns da busca: 4 consultas, 7 comparações, 5 offsets encontrados e 3 registros únicos exportados. Os tempos estão registrados nos arquivos `*.metrics` em `build/baseline_phase0/`; eles não são usados como critério de igualdade porque variam entre execuções.
 
-As bases de trabalho `asteroid_dataset_20251019.csv` e `games.csv` foram encontradas na raiz, conforme informado; não foram movidas nem incluídas no commit.
+As bases de trabalho foram encontradas na raiz, conforme informado; não foram movidas nem incluídas na linha de base da Fase 0.

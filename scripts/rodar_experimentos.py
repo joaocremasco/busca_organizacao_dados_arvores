@@ -398,8 +398,8 @@ def run_degenerate(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--asteroids", type=Path, default=ROOT / "asteroid_dataset_20251019.csv")
-    parser.add_argument("--games", type=Path, default=ROOT / "games.csv")
+    parser.add_argument("--asteroids", type=Path, default=ROOT / "dados" / "asteroids.csv")
+    parser.add_argument("--games", type=Path, default=ROOT / "dados" / "games.csv")
     parser.add_argument("--timeout", type=int, default=1800, help="limite em segundos por execução normal")
     parser.add_argument("--degenerate-timeout", type=int, default=120)
     parser.add_argument("--sizes", type=int, nargs="+", default=list(SIZES),
