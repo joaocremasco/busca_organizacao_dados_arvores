@@ -84,6 +84,23 @@ done
 test "$(md5sum "$WORK/abb.csv" | cut -d' ' -f1)" = "$(md5sum "$WORK/avl.csv" | cut -d' ' -f1)" || fail "ABB e AVL divergiram"
 test "$(md5sum "$WORK/abb.csv" | cut -d' ' -f1)" = "$(md5sum "$WORK/rubro_negra.csv" | cut -d' ' -f1)" || fail "ABB e RB divergiram"
 
+if "$BIN" --mode index --reader nasa --input "$ROOT/tests/dados/complex.csv" \
+    --tree xyz --key group --index "$WORK/invalid-tree.idx" --limit 0 \
+    >"$WORK/invalid-tree.metrics" 2>"$WORK/invalid-tree.err"; then
+    fail "tipo de árvore inválido foi aceito"
+else
+    status=$?
+fi
+[ "$status" -eq 1 ] || fail "tipo de árvore inválido retornou código $status"
+grep -q '^STATUS=ERROR$' "$WORK/invalid-tree.metrics" ||
+    fail "tipo de árvore inválido não imprimiu STATUS=ERROR"
+if grep -q '^TREE=' "$WORK/invalid-tree.metrics"; then
+    fail "tipo de árvore inválido imprimiu TREE"
+fi
+grep -q 'Tipo de árvore inválido: xyz' "$WORK/invalid-tree.err" ||
+    fail "mensagem do tipo de árvore inválido não foi impressa"
+echo "tipo de árvore inválido: OK"
+
 "$BIN" --mode index --reader nasa --input "$ROOT/tests/dados/complex.csv" \
     --tree abb --key kind --index "$WORK/kind.idx" --limit 0 >/dev/null
 printf 'KEY|group|a\nKEY|kind|y\n' >"$WORK/union-simple.query"

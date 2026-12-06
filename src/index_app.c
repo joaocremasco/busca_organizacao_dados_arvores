@@ -67,11 +67,13 @@ static bool build_tree(const CLI_ARGS *args, READER *reader, TREE *tree,
     return true;
 }
 
-static void print_index_metrics(bool ok, TREE_KIND kind, const char *key,
+static void print_index_metrics(bool ok, bool tree_type_valid, TREE_KIND kind,
+                                const char *key,
                                 const INDEX_METRICS *metrics,
                                 const TREE_STATS *stats) {
-    printf("STATUS=%s\nTREE=%s\nKEY=%s\n", ok ? "OK" : "ERROR",
-           kind_name(kind), key == NULL ? "" : key);
+    printf("STATUS=%s\n", ok ? "OK" : "ERROR");
+    if (tree_type_valid) printf("TREE=%s\n", kind_name(kind));
+    printf("KEY=%s\n", key == NULL ? "" : key);
     printf("INPUT_RECORDS=%llu\nINDEXED_RECORDS=%llu\nDISTINCT_KEYS=%llu\n",
            (unsigned long long)metrics->input_records,
            (unsigned long long)metrics->indexed_records,
@@ -120,6 +122,8 @@ int app_run_index(const CLI_ARGS *args) {
     TREE_STATS stats = {0};
     INDEX_METRICS metrics = {0};
     bool ok = valid_index_args(args, &kind);
+    bool invalid_tree = !ok && args->tree_name != NULL && args->key != NULL &&
+                       args->index_count == 1;
     size_t column = (size_t)-1;
     if (ok) ok = prepare_index(args, kind, &reader, &tree, &column);
     if (ok) ok = build_tree(args, reader, tree, column, &metrics);
@@ -131,7 +135,7 @@ int app_run_index(const CLI_ARGS *args) {
     if (!ok) fprintf(stderr, "Falha ao executar indexação\n");
     if (reader != NULL) reader_close(&reader);
     if (tree != NULL) tree_destroy(&tree);
-    print_index_metrics(ok, kind, args->key, &metrics, &stats);
+    print_index_metrics(ok, !invalid_tree, kind, args->key, &metrics, &stats);
     return ok ? 0 : 1;
 }
 
