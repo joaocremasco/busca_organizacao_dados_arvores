@@ -216,6 +216,13 @@ def fmt_mean(value, digits=2):
     return rounded.replace(".", ",")
 
 
+def fmt_p(value):
+    if value < 0.0001:
+        mantissa, exponent = f"{value:.3g}".split("e")
+        return "$" + mantissa.replace(".", "{,}") + r"\times10^{" + str(int(exponent)) + "}$"
+    return fmt_mean(value, 4)
+
+
 def fmt_pair(row, digits=2):
     if float(row["stddev"]) == 0.0:
         return fmt_mean(row["mean"], digits)
@@ -452,7 +459,7 @@ def statistical_table(tests, out):
                      fmt_mean(row["difference_pct"], 2)
                      if isinstance(row["difference_pct"], float) else row["difference_pct"],
                      fmt_mean(row["sd_difference_ms"], 5), fmt_mean(row["t"], 3),
-                     fmt_mean(row["p_value"], 4),
+                     fmt_p(row["p_value"]),
                      "Sim" if row["reject_h0"] is True else "Não"])
     render_table(out / "tabela_testes_pareados.tex",
                  "Teste t pareado — bases asteroids e games; N, ordem, modalidade e chave por linha; "
