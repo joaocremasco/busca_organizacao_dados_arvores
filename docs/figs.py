@@ -15,7 +15,8 @@ TREES = ("abb", "avl", "rubro_negra")
 BUILD_METRICS = ("INPUT_RECORDS", "INDEXED_RECORDS", "DISTINCT_KEYS", "BUILD_MS",
                  "SAVE_INDEX_MS", "INSERT_COMPARISONS", "ROTATIONS", "RECOLORS", "TREE_HEIGHT")
 SEARCH_METRICS = ("QUERY_KEYS", "SEARCH_COMPARISONS", "MATCHED_OFFSETS", "OUTPUT_RECORDS",
-                  "SEARCH_MS", "LOAD_INDEX_MS", "FETCH_MS", "WRITE_MS", "TOTAL_MS")
+                  "SEARCH_MS", "LOAD_INDEX_MS", "DEDUP_MS", "FETCH_MS", "WRITE_MS",
+                  "OTHER_MS", "TOTAL_MS")
 CARDINALITY_KEYS = {
     "asteroids": ("on_sentry_list", "asteroid_designation"),
     "games": ("Genres", "AppID"),
@@ -115,49 +116,75 @@ def student_t_two_sided_p(t_value, degrees_freedom):
     return regularized_beta(x, degrees_freedom / 2.0, 0.5)
 
 
-def paired_t_tests(rows):
-    config_names = ("dataset", "size", "search_type", "key", "query_count")
-    groups = defaultdict(dict)
-    for row in rows:
-        config = tuple(row[name] for name in config_names)
-        value = number(row, "SEARCH_MS")
-        if value is not None:
-            groups[config][(row["tree"], int(row["repetition"]))] = value
-    configs = sorted(groups)
-    selected = [configs[0], configs[-1]] if len(configs) >= 2 else list(configs)
-    appid_configs = [config for config in configs
-                     if config[0] == "games" and config[2] == "simple" and
-                     config[3] == "AppID" and config[4] == "1000"]
-    if appid_configs:
-        selected.append(max(appid_configs, key=lambda config: int(config[1])))
-    selected = sorted(set(selected))
+def paired_t_tests(search_rows, build_rows, degeneration_rows):
     result = []
-    for config in selected:
+
+    def add_configuration(metric, dataset, size, order, search_type, key, query_count,
+                          values_by_tree):
         for first, second in (("abb", "avl"), ("avl", "rubro_negra")):
-            repetitions = sorted({r for tree, r in groups[config] if tree == first} &
-                                 {r for tree, r in groups[config] if tree == second})
-            differences = [groups[config][(first, r)] - groups[config][(second, r)]
-                           for r in repetitions]
+            common = sorted(set(values_by_tree.get(first, {})) &
+                            set(values_by_tree.get(second, {})))
+            differences = [values_by_tree[first][r] - values_by_tree[second][r]
+                           for r in common]
             if len(differences) < 2:
                 continue
-            first_mean = statistics.mean(groups[config][(first, r)] for r in repetitions)
-            second_mean = statistics.mean(groups[config][(second, r)] for r in repetitions)
+            first_mean = statistics.mean(values_by_tree[first][r] for r in common)
+            second_mean = statistics.mean(values_by_tree[second][r] for r in common)
             mean_diff = statistics.mean(differences)
             sd_diff = statistics.stdev(differences)
+            df = len(differences) - 1
             t_value = (0.0 if sd_diff == 0 and mean_diff == 0 else
                        math.copysign(math.inf, mean_diff) if sd_diff == 0 else
                        mean_diff / (sd_diff / math.sqrt(len(differences))))
-            result.append({"dataset": config[0], "size": config[1],
-                           "search_type": config[2], "key": config[3],
-                           "query_count": config[4], "pair": f"{first}-{second}",
-                           "repetitions": len(differences), "first_mean_ms": first_mean,
+            p_value = student_t_two_sided_p(abs(t_value), df)
+            result.append({"metric": metric, "dataset": dataset, "size": str(size),
+                           "input_order": order, "search_type": search_type,
+                           "key": key, "query_count": query_count,
+                           "pair": f"{first}-{second}", "repetitions": len(differences),
+                           "degrees_freedom": df, "first_mean_ms": first_mean,
                            "second_mean_ms": second_mean, "mean_difference_ms": mean_diff,
                            "difference_pct": ((first_mean-second_mean)/second_mean*100
                                               if second_mean else "NA"),
                            "sd_difference_ms": sd_diff, "t": t_value,
-                           "critical_t": 2.262 if len(differences) == 10 else "NA",
-                           "p_value": student_t_two_sided_p(abs(t_value), len(differences) - 1),
-                           "reject_h0": abs(t_value) > 2.262 if len(differences) == 10 else "NA"})
+                           "p_value": p_value, "reject_h0": p_value < 0.05})
+
+    search_configs = (
+        ("asteroids", "simple", "asteroid_designation", 1000),
+        ("games", "simple", "AppID", 1000),
+        ("asteroids", "complex", COMPLEX_KEYS["asteroids"], 1000),
+    )
+    for dataset, search_type, key, query_count in search_configs:
+        rows = [r for r in search_rows if r["dataset"] == dataset and
+                r["search_type"] == search_type and r["key"] == key and
+                int(r["query_count"]) == query_count]
+        if not rows:
+            continue
+        size = max(int(r["size"]) for r in rows)
+        values = defaultdict(dict)
+        for row in rows:
+            if int(row["size"]) == size:
+                values[row["tree"]][int(row["repetition"])] = float(row["SEARCH_MS"])
+        add_configuration("SEARCH_MS", dataset, size, "aleatória", search_type, key,
+                          query_count, values)
+
+    random_rows = [r for r in build_rows if r["dataset"] == "asteroids" and
+                   r["key"] == "asteroid_designation"]
+    if random_rows:
+        size = max(int(r["size"]) for r in random_rows)
+        values = defaultdict(dict)
+        for row in random_rows:
+            if int(row["size"]) == size:
+                values[row["tree"]][int(row["repetition"])] = float(row["BUILD_MS"])
+        add_configuration("BUILD_MS", "asteroids", size, "aleatória", "construção",
+                          "asteroid_designation", "—", values)
+
+    ordered_rows = [r for r in degeneration_rows if r.get("size") == "10000" and
+                    r.get("status") == "OK"]
+    values = defaultdict(dict)
+    for row in ordered_rows:
+        values[row["tree"]][int(row["repetition"])] = float(row["BUILD_MS"])
+    add_configuration("BUILD_MS", "asteroids", 10000, "crescente", "construção",
+                      "asteroid_designation", "—", values)
     return result
 
 
@@ -295,18 +322,27 @@ def search_tables(build, search, out):
         workloads.extend((dataset, "simple", key, 1000) for key in keys)
         workloads.append((dataset, "complex", COMPLEX_KEYS[dataset], 1000))
     for dataset, search_type, key, count in workloads:
+        max_size = max(int(row["size"]) for row in search
+                       if row["dataset"] == dataset and row["search_type"] == search_type and
+                       row["key"] == key and row["query_count"] == str(count))
         for tree in TREES:
-            criteria = {"dataset": dataset, "size": "10000", "search_type": search_type,
+            criteria = {"dataset": dataset, "size": str(max_size), "search_type": search_type,
                         "key": key, "query_count": str(count), "tree": tree}
             metrics = [find_metric(search, **criteria, metric=name)
-                       for name in ("LOAD_INDEX_MS", "FETCH_MS", "WRITE_MS", "TOTAL_MS")]
-            rows.append([dataset, search_type, latex_escape(key), latex_escape(tree)] +
-                        [fmt_pair(metric, 4) for metric in metrics])
+                       for name in ("LOAD_INDEX_MS", "SEARCH_MS", "DEDUP_MS", "FETCH_MS",
+                                    "WRITE_MS", "OTHER_MS", "TOTAL_MS")]
+            matched = find_metric(search, **criteria, metric="MATCHED_OFFSETS")
+            output = find_metric(search, **criteria, metric="OUTPUT_RECORDS")
+            rows.append([dataset, str(max_size), search_type, latex_escape(key),
+                         latex_escape(tree)] + [fmt_pair(metric, 3) for metric in metrics] +
+                        [fmt_count(matched["mean"]), fmt_count(output["mean"])])
     render_table(out / "tabela_custo_arquivo.tex",
-                 "Custo de arquivo — N=10000 e Q=1000; bases, modalidade e chaves por linha; "
-                 "tempos em ms (média $\\pm$ desvio padrão).", "tab:file-cost",
-                 ["Base", "Busca", "Chave(s)", "Árvore", "Carga", "Leitura", "Escrita", "Total"],
-                 rows, "l l l l r r r r", scale=True)
+                 "Custo de busca e arquivo — bases asteroids e games; N integral por linha; "
+                 "Q=1000, modalidade e chaves indicadas; tempos em ms (média $\\pm$ desvio padrão); "
+                 "offsets e registros como médias inteiras.", "tab:file-cost",
+                 ["Base", "$N$", "Busca", "Chave(s)", "Árvore", "Carga", "Árvore", "Dedup.",
+                  "Leitura", "Escrita", "Outros", "Total", "Offsets", "Únicos"],
+                 rows, "l r l l l r r r r r r r r r", size=r"\tiny", scale=True)
 
 
 def tree_comparison_table(build, search, out):
@@ -406,28 +442,26 @@ def tree_comparison_table(build, search, out):
 
 def statistical_table(tests, out):
     rows = []
-    configurations = sorted({(row["dataset"], row["size"], row["key"], row["query_count"])
-                            for row in tests})
     for row in tests:
-        rows.append([row["dataset"], row["size"], row["search_type"],
-                     latex_escape(row["key"]), row["query_count"], latex_escape(row["pair"]),
-                     str(row["repetitions"]), fmt_mean(row["first_mean_ms"], 4),
+        rows.append([row["dataset"], row["size"], row["input_order"], row["metric"],
+                     latex_escape(row["key"]), str(row["query_count"]), latex_escape(row["pair"]),
+                     str(row["repetitions"]), str(row["degrees_freedom"]),
+                     fmt_mean(row["first_mean_ms"], 4),
                      fmt_mean(row["second_mean_ms"], 4),
                      fmt_mean(row["mean_difference_ms"], 5),
                      fmt_mean(row["difference_pct"], 2)
                      if isinstance(row["difference_pct"], float) else row["difference_pct"],
                      fmt_mean(row["sd_difference_ms"], 5), fmt_mean(row["t"], 3),
-                     fmt_mean(row["critical_t"], 3) if isinstance(row["critical_t"], float)
-                     else row["critical_t"], fmt_mean(row["p_value"], 4),
+                     fmt_mean(row["p_value"], 4),
                      "Sim" if row["reject_h0"] is True else "Não"])
-    config_caption = "; ".join(f"{dataset}, N={size}, {latex_escape(key)}, Q={query}"
-                               for dataset, size, key, query in configurations)
     render_table(out / "tabela_testes_pareados.tex",
-                 "Teste t pareado — " + config_caption + "; médias e diferenças em ms; "
-                 "diferença percentual referida ao segundo método; significância de 5\\%.", "tab:paired-t",
-                 ["Base", "$N$", "Busca", "Chave(s)", "$Q$", "Par", "$r$",
-                  "Média A", "Média B", "$\\Delta$ ms", "$\\Delta$\\%", "$s_d$", "$t$", "$t_c$", "$p$", "Rejeita $H_0$"], rows,
-                 "l r l l r l r r r r r r r r r l", scale=True)
+                 "Teste t pareado — bases asteroids e games; N, ordem, modalidade e chave por linha; "
+                 "Q=1000 nas buscas; tempos em ms; diferença percentual com o segundo método como referência; "
+                 "decisão a 5\\%.", "tab:paired-t",
+                 ["Base", "$N$", "Ordem", "Métrica", "Chave", "$Q$", "Par", "$r$", "$gl$",
+                  "Média A", "Média B", "$\\bar d$", "$\\Delta$\\%", "$s_d$", "$t$", "$p$",
+                  "Rejeita $H_0$"], rows,
+                 "l r l l l r l r r r r r r r r r l", size=r"\tiny", scale=True)
 
 
 def summarize_degeneracy(rows):
@@ -497,7 +531,7 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
               for p in all_points]
     ty_high = [transform_y(float(p[1])+float(p[2])) for p in all_points]
     x_min, x_max = min(tx), max(tx)
-    y_min = min(ty_low) if logarithmic_y else min(0.0, min(ty_low))
+    y_min = min(ty_low) if logarithmic_y else 0.0
     y_max = max(ty_high)
     if x_min == x_max:
         x_min -= 1
@@ -506,7 +540,7 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
         y_max = y_min + 1
     X = lambda value: x + left + (transform_x(value)-x_min)/(x_max-x_min)*plot_w
     Y = lambda value: y + top + plot_h - (transform_y(value)-y_min)/(y_max-y_min)*plot_h
-    lines.append(f'<text x="{x+width/2}" y="{y+22}" text-anchor="middle" font-size="17" font-family="sans-serif">{html.escape(title)}</text>')
+    lines.append(f'<text x="{x+width/2}" y="{y+22}" text-anchor="middle" font-size="20" font-family="sans-serif">{html.escape(title)}</text>')
     lines.append(f'<path d="M{x+left},{y+top} V{y+top+plot_h} H{x+width-right}" fill="none" stroke="#222"/>')
     for tick in range(5):
         ratio = tick/4
@@ -514,16 +548,16 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
         transformed_val = y_min+ratio*(y_max-y_min)
         val = 10 ** transformed_val if logarithmic_y else transformed_val
         lines.append(f'<path d="M{x+left},{py:.1f} H{x+width-right}" stroke="#ddd"/>')
-        lines.append(f'<text x="{x+left-8}" y="{py+4:.1f}" text-anchor="end" font-size="11" font-family="sans-serif">{val:.3g}</text>')
+        lines.append(f'<text x="{x+left-8}" y="{py+4:.1f}" text-anchor="end" font-size="13" font-family="sans-serif">{val:.3g}</text>')
     ticks = sorted(set(raw_x))
     if len(ticks) > 5:
         ticks = [ticks[round(i*(len(ticks)-1)/4)] for i in range(5)]
     for val in ticks:
         px = X(val)
         lines.append(f'<path d="M{px:.1f},{y+top} V{y+top+plot_h}" stroke="#eee"/>')
-        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+18}" text-anchor="middle" font-size="11" font-family="sans-serif">{val:g}</text>')
-    lines.append(f'<text x="{x+width/2}" y="{y+height-15}" text-anchor="middle" font-size="13" font-family="sans-serif">{html.escape(x_label)}</text>')
-    lines.append(f'<text transform="translate({x+13} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="13" font-family="sans-serif">{html.escape(y_label)}</text>')
+        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+18}" text-anchor="middle" font-size="13" font-family="sans-serif">{val:g}</text>')
+    lines.append(f'<text x="{x+width/2}" y="{y+height-15}" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(x_label)}</text>')
+    lines.append(f'<text transform="translate({x+13} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(y_label)}</text>')
     colors = {"abb": "#2457a7", "avl": "#d14a32", "rubro_negra": "#23834a"}
     for si, (label, points) in enumerate(series):
         ordered = sorted(points, key=lambda p: float(p[0]))
@@ -533,12 +567,13 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
             lines.append('<path d="M' + ' L'.join(f'{px:.1f},{py:.1f}' for px,py in coords) +
                          f'" fill="none" stroke="{color}" stroke-width="2.5"/>')
         for p in ordered:
-            px, py, y1, y2 = X(p[0]), Y(p[1]), Y(float(p[1])-float(p[2])), Y(float(p[1])+float(p[2]))
+            low = max(0.0, float(p[1])-float(p[2])) if not logarithmic_y else max(float(p[1])-float(p[2]), 1e-12)
+            px, py, y1, y2 = X(p[0]), Y(p[1]), Y(low), Y(float(p[1])+float(p[2]))
             lines.append(f'<path d="M{px:.1f},{y1:.1f} V{y2:.1f} M{px-4:.1f},{y1:.1f} H{px+4:.1f} M{px-4:.1f},{y2:.1f} H{px+4:.1f}" stroke="{color}"/>')
             lines.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.3" fill="{color}"/>')
         ly = y+height-44+(si//3)*16
         lx = x+left+(si%3)*155
-        lines.append(f'<path d="M{lx},{ly} h20" stroke="{color}" stroke-width="3"/><text x="{lx+25}" y="{ly+4}" font-size="10" font-family="sans-serif">{html.escape(label)}</text>')
+        lines.append(f'<path d="M{lx},{ly} h20" stroke="{color}" stroke-width="3"/><text x="{lx+25}" y="{ly+4}" font-size="12" font-family="sans-serif">{html.escape(label)}</text>')
 
 
 def save_composite(path, panels, x_label, y_label, logarithmic=False,
@@ -550,6 +585,56 @@ def save_composite(path, panels, x_label, y_label, logarithmic=False,
     for i, panel in enumerate(panels):
         panel_svg(lines, 10+i*690, 0, 680, panel_height, panel["title"],
                   x_label, y_label, panel["series"], logarithmic, logarithmic_y)
+    lines.append("</svg>")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+    converter = shutil.which("rsvg-convert")
+    if not converter:
+        raise RuntimeError("rsvg-convert é necessário para gerar os gráficos PDF")
+    subprocess.run([converter, "-f", "pdf", "-o", str(path.with_suffix(".pdf")), str(path)],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def scatter_panel(lines, x, y, width, height, title, x_label, y_label, series):
+    left, right, top, bottom = 80, 25, 55, 90
+    plot_w, plot_h = width-left-right, height-top-bottom
+    points = [point for _, values in series for point in values]
+    if not points:
+        return
+    x_max = max(float(p[0]) for p in points) * 1.05
+    y_max = max(float(p[1]) for p in points) * 1.08
+    x_max = max(x_max, 1.0)
+    y_max = max(y_max, 1.0)
+    X = lambda value: x + left + float(value)/x_max*plot_w
+    Y = lambda value: y + top + plot_h - float(value)/y_max*plot_h
+    lines.append(f'<text x="{x+width/2}" y="{y+25}" text-anchor="middle" font-size="20" font-family="sans-serif">{html.escape(title)}</text>')
+    lines.append(f'<path d="M{x+left},{y+top} V{y+top+plot_h} H{x+left+plot_w}" fill="none" stroke="#222"/>')
+    for tick in range(5):
+        ratio = tick / 4
+        px = x + left + ratio * plot_w
+        py = y + top + plot_h - ratio * plot_h
+        lines.append(f'<path d="M{px:.1f},{y+top} V{y+top+plot_h} M{x+left},{py:.1f} H{x+left+plot_w}" stroke="#e4e4e4"/>')
+        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+20}" text-anchor="middle" font-size="13" font-family="sans-serif">{x_max*ratio:.3g}</text>')
+        lines.append(f'<text x="{x+left-10}" y="{py+4:.1f}" text-anchor="end" font-size="13" font-family="sans-serif">{y_max*ratio:.3g}</text>')
+    lines.append(f'<text x="{x+left+plot_w/2}" y="{y+height-18}" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(x_label)}</text>')
+    lines.append(f'<text transform="translate({x+17} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(y_label)}</text>')
+    colors = {"abb": "#2457a7", "avl": "#d14a32", "rubro_negra": "#23834a"}
+    for i, (tree, values) in enumerate(series):
+        color = colors[tree]
+        for px, py in values:
+            lines.append(f'<circle cx="{X(px):.1f}" cy="{Y(py):.1f}" r="4" fill="{color}" fill-opacity="0.78"/>')
+        lx = x + left + i * 150
+        ly = y + height - 48
+        lines.append(f'<circle cx="{lx+5}" cy="{ly}" r="4" fill="{color}"/><text x="{lx+16}" y="{ly+4}" font-size="12" font-family="sans-serif">{html.escape(tree)}</text>')
+
+
+def save_scatter_composite(path, panels, x_label, y_label):
+    width, height = 1400, 620
+    lines = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+             '<rect width="100%" height="100%" fill="white"/>']
+    for i, panel in enumerate(panels):
+        scatter_panel(lines, 10+i*690, 0, 680, height, panel["title"],
+                      x_label, y_label, panel["series"])
     lines.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -601,6 +686,59 @@ def make_required_plots(build, search, output_dir):
                    "Chaves consultadas (Q)", "SEARCH_MS (ms)", logarithmic=True)
 
 
+def make_correlation_plots(build, search, output_dir):
+    search_lookup = {(r["dataset"], r["size"], r["search_type"], r["key"],
+                      r["query_count"], r["tree"], r["metric"]): r for r in search}
+    search_panels = []
+    for dataset in ("asteroids", "games"):
+        high_key = CARDINALITY_KEYS[dataset][1]
+        size = str(max(int(r["size"]) for r in search if r["dataset"] == dataset))
+        series = []
+        for tree in TREES:
+            points = []
+            configs = [("simple", high_key, str(q)) for q in (1, 10, 100, 1000)]
+            configs.extend(("complex", COMPLEX_KEYS[dataset], str(q))
+                           for q in (10, 100, 1000))
+            for search_type, key, count in configs:
+                xrow = search_lookup.get((dataset, size, search_type, key, count,
+                                          tree, "SEARCH_COMPARISONS"))
+                yrow = search_lookup.get((dataset, size, search_type, key, count,
+                                          tree, "SEARCH_MS"))
+                if xrow is not None and yrow is not None:
+                    points.append((xrow["mean"], yrow["mean"]))
+            series.append((tree, points))
+        search_panels.append({"title": f"{dataset}: N={size}; busca simples e complexa",
+                              "series": series})
+    save_scatter_composite(output_dir/"busca_comparacoes_desempenho.svg",
+                           search_panels, "SEARCH_COMPARISONS (comparações)",
+                           "SEARCH_MS (ms; média das repetições)")
+
+    build_lookup = {(r["dataset"], r["size"], r["tree"], r["key"], r["metric"]): r
+                    for r in build}
+    build_panels = []
+    for dataset in ("asteroids", "games"):
+        high_key = CARDINALITY_KEYS[dataset][1]
+        sizes = sorted({r["size"] for r in build if r["dataset"] == dataset and
+                        r["key"] == high_key}, key=int)
+        series = []
+        for tree in TREES:
+            points = []
+            for size in sizes:
+                values = [build_lookup.get((dataset, size, tree, high_key, metric))
+                          for metric in ("INSERT_COMPARISONS", "ROTATIONS", "RECOLORS")]
+                time_row = build_lookup.get((dataset, size, tree, high_key, "BUILD_MS"))
+                if time_row is not None and all(value is not None for value in values):
+                    operation_count = sum(float(value["mean"]) for value in values)
+                    points.append((operation_count, float(time_row["mean"])))
+            series.append((tree, points))
+        build_panels.append({"title": f"{dataset}: {high_key}; N={','.join(sizes)}",
+                             "series": series})
+    save_scatter_composite(output_dir/"construcao_operacoes_desempenho.svg",
+                           build_panels,
+                           "INSERT_COMPARISONS + ROTATIONS + RECOLORS (operações)",
+                           "BUILD_MS (ms; média das repetições)")
+
+
 def make_degeneration_plot(rows, output_dir):
     panels = []
     for metric, title in (("TREE_HEIGHT", "Altura da árvore (nós)"),
@@ -632,19 +770,25 @@ def main():
     args = parser.parse_args()
     build_raw = load_csv(args.data_dir/"construcao.csv")
     search_raw = load_csv(args.data_dir/"busca.csv")
+    for row in search_raw:
+        row["OTHER_MS"] = str(float(row["TOTAL_MS"]) - sum(float(row[name]) for name in
+            ("LOAD_INDEX_MS", "SEARCH_MS", "DEDUP_MS", "FETCH_MS", "WRITE_MS")))
     build = grouped_summary(build_raw, ["dataset", "size", "tree", "key"], BUILD_METRICS)
     search = grouped_summary(search_raw,
         ["dataset", "size", "search_type", "key", "query_count", "tree"], SEARCH_METRICS)
-    tests = paired_t_tests(search_raw)
     degeneracy_path = args.data_dir/"degeneracao_abb.csv"
     degeneracy_raw = load_csv(degeneracy_path) if degeneracy_path.is_file() else []
     degeneracy = summarize_degeneracy(degeneracy_raw) if degeneracy_raw else []
+    tests = paired_t_tests(search_raw, build_raw, degeneracy_raw)
     write_csv(args.data_dir/"resumo_construcao.csv", build,
               ("dataset", "size", "tree", "key", "metric", "mean", "stddev", "runs", "reference"))
     write_csv(args.data_dir/"resumo_busca.csv", search,
               ("dataset", "size", "search_type", "key", "query_count", "tree", "metric", "mean", "stddev", "runs", "reference"))
     write_csv(args.data_dir/"resumo_testes_pareados.csv", tests,
-              ("dataset", "size", "search_type", "key", "query_count", "pair", "repetitions", "first_mean_ms", "second_mean_ms", "mean_difference_ms", "difference_pct", "sd_difference_ms", "t", "critical_t", "p_value", "reject_h0"))
+              ("metric", "dataset", "size", "input_order", "search_type", "key",
+               "query_count", "pair", "repetitions", "degrees_freedom", "first_mean_ms",
+               "second_mean_ms", "mean_difference_ms", "difference_pct",
+               "sd_difference_ms", "t", "p_value", "reject_h0"))
     if degeneracy:
         write_csv(args.data_dir/"resumo_degeneracao_abb.csv", degeneracy)
     build_tables(build, ROOT/"docs/build")
@@ -654,6 +798,7 @@ def main():
     if degeneracy:
         degeneration_table(degeneracy, ROOT/"docs/build")
     make_required_plots(build, search, args.output_dir)
+    make_correlation_plots(build, search, args.output_dir)
     if degeneracy_raw:
         make_degeneration_plot(degeneracy_raw, args.output_dir)
     print(f"Resumos CSV salvos em {args.data_dir}; {len(tests)} testes t pareados gerados.")
