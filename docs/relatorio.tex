@@ -100,7 +100,9 @@ Rubro-negra & $O(\log D)$ & $O(\log D)$ & $O(\log D)$ & $O(\log D)$ \\
 
 A construção do índice, com $N$ inserções, custa $O(N\log D)$ em AVL e rubro-negra e $O(N\cdot D)$ na ABB. Quando as $D=N$ chaves distintas chegam em ordem crescente, o custo da ABB chega a $O(N^2)$.
 
-Chaves repetidas não criam nós nem rotações extras; anexar o offset custa $O(1)$ amortizado após localizar a chave. A união, ordenação e deduplicação dos offsets antecedem a leitura: cada registro único exige busca por offset e leitura no arquivo, cujo custo também depende dos bytes recuperados.
+Uma inserção causa no máximo duas rotações elementares tanto na AVL quanto na rubro-negra; as recolorações da rubro-negra têm custo amortizado $O(1)$ por inserção. Para $D$ nós, a altura AVL é limitada por aproximadamente $1{,}44\log_2 D$ e a rubro-negra por $2\log_2(D+1)$. Na base integral de asteroids, com 25034 chaves \texttt{asteroid\_designation} distintas, observaram-se alturas 17 na AVL e 20 na rubro-negra, dentro desses limites (Tabela~\ref{tab:build-asteroids}).
+
+Chaves repetidas não criam nós nem rotações extras; depois de localizar a chave, anexar o offset custa $O(1)$ amortizado, embora todas as posições sejam mantidas. O espaço do índice em memória e no arquivo é $O(D+N+K)$, em que $K$ é o total de bytes das chaves distintas; os offsets ocupam $O(N)$ e os nós/metadados $O(D)$. Na busca, a união, ordenação e deduplicação dos offsets antecedem a leitura: para cada registro único, \texttt{fetch\_record} faz um \texttt{fseek} e lê a linha até o fim do registro, cujo custo depende dos bytes recuperados.
 
 \section{Protocolo experimental}
 Os experimentos usam amostras reservoir e a base integral. A seleção da amostra e das consultas usa a semente e as configurações da Tabela~\ref{tab:protocolo}. O maior reservoir é embaralhado; os tamanhos menores são prefixos dele, e a base integral é processada à parte. Em cada repetição, a ordem das árvores é rotacionada. As saídas comparadas entre as árvores tiveram MD5 idêntico.
