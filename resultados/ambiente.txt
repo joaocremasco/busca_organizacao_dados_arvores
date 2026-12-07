@@ -6,3 +6,4 @@ Flags: -std=c99 -Wall -Wextra -Wpedantic -O2
 Armazenamento: não rotacional
 Governor: powersave
 Semente: 20261125
+Relógio: CLOCK_MONOTONIC

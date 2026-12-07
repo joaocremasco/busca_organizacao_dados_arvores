@@ -1,730 +1,730 @@
 dataset,size,tree,key,metric,mean,stddev,runs,reference
-asteroids,1000,abb,asteroid_designation,BUILD_MS,9.7315,5.041594153748505,10,abb
+asteroids,1000,abb,asteroid_designation,BUILD_MS,6.7483,2.9865357132749417,10,abb
 asteroids,1000,abb,asteroid_designation,DISTINCT_KEYS,965.0,0.0,10,abb
 asteroids,1000,abb,asteroid_designation,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,abb,asteroid_designation,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,abb,asteroid_designation,INSERT_COMPARISONS,9708.0,0.0,10,abb
 asteroids,1000,abb,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,1000,abb,asteroid_designation,ROTATIONS,0.0,0.0,10,abb
-asteroids,1000,abb,asteroid_designation,SAVE_INDEX_MS,1.0473,0.4312354474195171,10,abb
+asteroids,1000,abb,asteroid_designation,SAVE_INDEX_MS,1.3416,0.6423818871114665,10,abb
 asteroids,1000,abb,asteroid_designation,TREE_HEIGHT,19.0,0.0,10,abb
-asteroids,1000,abb,on_sentry_list,BUILD_MS,7.6407,4.12105593399448,10,abb
+asteroids,1000,abb,on_sentry_list,BUILD_MS,5.3034,2.493922488325926,10,abb
 asteroids,1000,abb,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,1000,abb,on_sentry_list,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,abb,on_sentry_list,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,abb,on_sentry_list,INSERT_COMPARISONS,1055.0,0.0,10,abb
 asteroids,1000,abb,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,1000,abb,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,1000,abb,on_sentry_list,SAVE_INDEX_MS,0.4114,0.2012975685673106,10,abb
+asteroids,1000,abb,on_sentry_list,SAVE_INDEX_MS,0.4715,0.1904440716967699,10,abb
 asteroids,1000,abb,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,1000,abb,year,BUILD_MS,8.524,4.799886225503452,10,abb
+asteroids,1000,abb,year,BUILD_MS,6.8581,2.8324756133107307,10,abb
 asteroids,1000,abb,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,1000,abb,year,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,abb,year,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,abb,year,INSERT_COMPARISONS,7005.0,0.0,10,abb
 asteroids,1000,abb,year,RECOLORS,0.0,0.0,10,abb
 asteroids,1000,abb,year,ROTATIONS,0.0,0.0,10,abb
-asteroids,1000,abb,year,SAVE_INDEX_MS,0.4707,0.226234907415574,10,abb
+asteroids,1000,abb,year,SAVE_INDEX_MS,0.5934,0.2110077407742822,10,abb
 asteroids,1000,abb,year,TREE_HEIGHT,12.0,0.0,10,abb
-asteroids,1000,avl,asteroid_designation,BUILD_MS,8.5103,2.930424885765051,10,abb
+asteroids,1000,avl,asteroid_designation,BUILD_MS,6.9906999999999995,2.8660878504795813,10,abb
 asteroids,1000,avl,asteroid_designation,DISTINCT_KEYS,965.0,0.0,10,abb
 asteroids,1000,avl,asteroid_designation,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,avl,asteroid_designation,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,avl,asteroid_designation,INSERT_COMPARISONS,8618.0,0.0,10,abb
 asteroids,1000,avl,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,1000,avl,asteroid_designation,ROTATIONS,670.0,0.0,10,abb
-asteroids,1000,avl,asteroid_designation,SAVE_INDEX_MS,1.0553000000000001,0.4153178301012371,10,abb
+asteroids,1000,avl,asteroid_designation,SAVE_INDEX_MS,1.4378,0.4701233407900054,10,abb
 asteroids,1000,avl,asteroid_designation,TREE_HEIGHT,12.0,0.0,10,abb
-asteroids,1000,avl,on_sentry_list,BUILD_MS,7.9771,4.550205207826712,10,abb
+asteroids,1000,avl,on_sentry_list,BUILD_MS,5.1489,2.1637733733251987,10,abb
 asteroids,1000,avl,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,1000,avl,on_sentry_list,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,avl,on_sentry_list,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,avl,on_sentry_list,INSERT_COMPARISONS,1055.0,0.0,10,abb
 asteroids,1000,avl,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,1000,avl,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,1000,avl,on_sentry_list,SAVE_INDEX_MS,0.3817,0.15457472123359772,10,abb
+asteroids,1000,avl,on_sentry_list,SAVE_INDEX_MS,0.4671,0.18513505580761547,10,abb
 asteroids,1000,avl,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,1000,avl,year,BUILD_MS,7.3757,3.336956033073655,10,abb
+asteroids,1000,avl,year,BUILD_MS,6.609,2.9983492865982853,10,abb
 asteroids,1000,avl,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,1000,avl,year,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,avl,year,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,avl,year,INSERT_COMPARISONS,5510.0,0.0,10,abb
 asteroids,1000,avl,year,RECOLORS,0.0,0.0,10,abb
 asteroids,1000,avl,year,ROTATIONS,51.0,0.0,10,abb
-asteroids,1000,avl,year,SAVE_INDEX_MS,0.4341,0.18829495184122405,10,abb
+asteroids,1000,avl,year,SAVE_INDEX_MS,0.5285,0.1995279150617499,10,abb
 asteroids,1000,avl,year,TREE_HEIGHT,7.0,0.0,10,abb
-asteroids,1000,rubro_negra,asteroid_designation,BUILD_MS,8.8609,4.075278189550036,10,abb
+asteroids,1000,rubro_negra,asteroid_designation,BUILD_MS,7.3705,3.2327906503343034,10,abb
 asteroids,1000,rubro_negra,asteroid_designation,DISTINCT_KEYS,965.0,0.0,10,abb
 asteroids,1000,rubro_negra,asteroid_designation,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,rubro_negra,asteroid_designation,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,rubro_negra,asteroid_designation,INSERT_COMPARISONS,8641.0,0.0,10,abb
 asteroids,1000,rubro_negra,asteroid_designation,RECOLORS,2158.0,0.0,10,abb
 asteroids,1000,rubro_negra,asteroid_designation,ROTATIONS,532.0,0.0,10,abb
-asteroids,1000,rubro_negra,asteroid_designation,SAVE_INDEX_MS,1.1514,0.44912636182803706,10,abb
+asteroids,1000,rubro_negra,asteroid_designation,SAVE_INDEX_MS,1.5005,0.6384925388931512,10,abb
 asteroids,1000,rubro_negra,asteroid_designation,TREE_HEIGHT,12.0,0.0,10,abb
-asteroids,1000,rubro_negra,on_sentry_list,BUILD_MS,7.5668,4.278137595834067,10,abb
+asteroids,1000,rubro_negra,on_sentry_list,BUILD_MS,4.9053,1.9106599238075952,10,abb
 asteroids,1000,rubro_negra,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,1000,rubro_negra,on_sentry_list,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,rubro_negra,on_sentry_list,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,rubro_negra,on_sentry_list,INSERT_COMPARISONS,1055.0,0.0,10,abb
 asteroids,1000,rubro_negra,on_sentry_list,RECOLORS,1.0,0.0,10,abb
 asteroids,1000,rubro_negra,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,1000,rubro_negra,on_sentry_list,SAVE_INDEX_MS,0.4238,0.2125803377549297,10,abb
+asteroids,1000,rubro_negra,on_sentry_list,SAVE_INDEX_MS,0.4616,0.16035044953684,10,abb
 asteroids,1000,rubro_negra,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,1000,rubro_negra,year,BUILD_MS,7.8413,3.2740406584728503,10,abb
+asteroids,1000,rubro_negra,year,BUILD_MS,5.5439,2.4073158150382623,10,abb
 asteroids,1000,rubro_negra,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,1000,rubro_negra,year,INDEXED_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,rubro_negra,year,INPUT_RECORDS,1000.0,0.0,10,abb
 asteroids,1000,rubro_negra,year,INSERT_COMPARISONS,5478.0,0.0,10,abb
 asteroids,1000,rubro_negra,year,RECOLORS,158.0,0.0,10,abb
 asteroids,1000,rubro_negra,year,ROTATIONS,43.0,0.0,10,abb
-asteroids,1000,rubro_negra,year,SAVE_INDEX_MS,0.4548,0.17276560871757882,10,abb
+asteroids,1000,rubro_negra,year,SAVE_INDEX_MS,0.5268,0.19225723508998158,10,abb
 asteroids,1000,rubro_negra,year,TREE_HEIGHT,7.0,0.0,10,abb
-asteroids,10000,abb,asteroid_designation,BUILD_MS,49.33,10.12142101354021,10,abb
+asteroids,10000,abb,asteroid_designation,BUILD_MS,32.7656,12.92534076232508,10,abb
 asteroids,10000,abb,asteroid_designation,DISTINCT_KEYS,7281.0,0.0,10,abb
 asteroids,10000,abb,asteroid_designation,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,abb,asteroid_designation,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,abb,asteroid_designation,INSERT_COMPARISONS,136833.0,0.0,10,abb
 asteroids,10000,abb,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,10000,abb,asteroid_designation,ROTATIONS,0.0,0.0,10,abb
-asteroids,10000,abb,asteroid_designation,SAVE_INDEX_MS,4.4219,2.0347483846630494,10,abb
+asteroids,10000,abb,asteroid_designation,SAVE_INDEX_MS,3.2772,0.6681869000012896,10,abb
 asteroids,10000,abb,asteroid_designation,TREE_HEIGHT,27.0,0.0,10,abb
-asteroids,10000,abb,on_sentry_list,BUILD_MS,38.734700000000004,5.747130918022391,10,abb
+asteroids,10000,abb,on_sentry_list,BUILD_MS,21.2538,4.173981973021818,10,abb
 asteroids,10000,abb,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,10000,abb,on_sentry_list,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,abb,on_sentry_list,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,abb,on_sentry_list,INSERT_COMPARISONS,10602.0,0.0,10,abb
 asteroids,10000,abb,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,10000,abb,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,10000,abb,on_sentry_list,SAVE_INDEX_MS,0.6812,0.19556573205844513,10,abb
+asteroids,10000,abb,on_sentry_list,SAVE_INDEX_MS,0.5623,0.1362016886826298,10,abb
 asteroids,10000,abb,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,10000,abb,year,BUILD_MS,35.7907,4.272772013316154,10,abb
+asteroids,10000,abb,year,BUILD_MS,19.8639,2.333322211878257,10,abb
 asteroids,10000,abb,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,10000,abb,year,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,abb,year,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,abb,year,INSERT_COMPARISONS,71683.0,0.0,10,abb
 asteroids,10000,abb,year,RECOLORS,0.0,0.0,10,abb
 asteroids,10000,abb,year,ROTATIONS,0.0,0.0,10,abb
-asteroids,10000,abb,year,SAVE_INDEX_MS,0.567,0.1519437030248009,10,abb
+asteroids,10000,abb,year,SAVE_INDEX_MS,0.4839,0.07217794369165387,10,abb
 asteroids,10000,abb,year,TREE_HEIGHT,12.0,0.0,10,abb
-asteroids,10000,avl,asteroid_designation,BUILD_MS,51.4633,9.94082793388514,10,abb
+asteroids,10000,avl,asteroid_designation,BUILD_MS,30.72,6.026503629800616,10,abb
 asteroids,10000,avl,asteroid_designation,DISTINCT_KEYS,7281.0,0.0,10,abb
 asteroids,10000,avl,asteroid_designation,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,avl,asteroid_designation,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,avl,asteroid_designation,INSERT_COMPARISONS,115159.0,0.0,10,abb
 asteroids,10000,avl,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,10000,avl,asteroid_designation,ROTATIONS,5110.0,0.0,10,abb
-asteroids,10000,avl,asteroid_designation,SAVE_INDEX_MS,5.2185,2.247384071908197,10,abb
+asteroids,10000,avl,asteroid_designation,SAVE_INDEX_MS,4.0829,1.7959833239760328,10,abb
 asteroids,10000,avl,asteroid_designation,TREE_HEIGHT,15.0,0.0,10,abb
-asteroids,10000,avl,on_sentry_list,BUILD_MS,40.3367,5.125515584905689,10,abb
+asteroids,10000,avl,on_sentry_list,BUILD_MS,21.2748,3.9140037131646492,10,abb
 asteroids,10000,avl,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,10000,avl,on_sentry_list,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,avl,on_sentry_list,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,avl,on_sentry_list,INSERT_COMPARISONS,10602.0,0.0,10,abb
 asteroids,10000,avl,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,10000,avl,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,10000,avl,on_sentry_list,SAVE_INDEX_MS,0.7451,0.19685157973570963,10,abb
+asteroids,10000,avl,on_sentry_list,SAVE_INDEX_MS,0.5613,0.1268297634188793,10,abb
 asteroids,10000,avl,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,10000,avl,year,BUILD_MS,35.5964,6.430298544996008,10,abb
+asteroids,10000,avl,year,BUILD_MS,20.7067,2.393953728783318,10,abb
 asteroids,10000,avl,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,10000,avl,year,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,avl,year,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,avl,year,INSERT_COMPARISONS,56020.0,0.0,10,abb
 asteroids,10000,avl,year,RECOLORS,0.0,0.0,10,abb
 asteroids,10000,avl,year,ROTATIONS,51.0,0.0,10,abb
-asteroids,10000,avl,year,SAVE_INDEX_MS,0.5638,0.10884525202731118,10,abb
+asteroids,10000,avl,year,SAVE_INDEX_MS,0.5694,0.0883379872987833,10,abb
 asteroids,10000,avl,year,TREE_HEIGHT,7.0,0.0,10,abb
-asteroids,10000,rubro_negra,asteroid_designation,BUILD_MS,50.8251,7.819200207040218,10,abb
+asteroids,10000,rubro_negra,asteroid_designation,BUILD_MS,27.1457,5.9846830984513195,10,abb
 asteroids,10000,rubro_negra,asteroid_designation,DISTINCT_KEYS,7281.0,0.0,10,abb
 asteroids,10000,rubro_negra,asteroid_designation,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,rubro_negra,asteroid_designation,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,rubro_negra,asteroid_designation,INSERT_COMPARISONS,115783.0,0.0,10,abb
 asteroids,10000,rubro_negra,asteroid_designation,RECOLORS,16776.0,0.0,10,abb
 asteroids,10000,rubro_negra,asteroid_designation,ROTATIONS,4233.0,0.0,10,abb
-asteroids,10000,rubro_negra,asteroid_designation,SAVE_INDEX_MS,3.9943,1.2415739159989183,10,abb
+asteroids,10000,rubro_negra,asteroid_designation,SAVE_INDEX_MS,3.2997,0.9403616384727266,10,abb
 asteroids,10000,rubro_negra,asteroid_designation,TREE_HEIGHT,16.0,0.0,10,abb
-asteroids,10000,rubro_negra,on_sentry_list,BUILD_MS,38.1185,7.462394763821539,10,abb
+asteroids,10000,rubro_negra,on_sentry_list,BUILD_MS,22.907,9.098916675443657,10,abb
 asteroids,10000,rubro_negra,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,10000,rubro_negra,on_sentry_list,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,rubro_negra,on_sentry_list,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,rubro_negra,on_sentry_list,INSERT_COMPARISONS,10602.0,0.0,10,abb
 asteroids,10000,rubro_negra,on_sentry_list,RECOLORS,1.0,0.0,10,abb
 asteroids,10000,rubro_negra,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,10000,rubro_negra,on_sentry_list,SAVE_INDEX_MS,0.6262,0.19801896654389226,10,abb
+asteroids,10000,rubro_negra,on_sentry_list,SAVE_INDEX_MS,0.6844,0.37718495315811434,10,abb
 asteroids,10000,rubro_negra,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,10000,rubro_negra,year,BUILD_MS,37.3374,7.587288978577555,10,abb
+asteroids,10000,rubro_negra,year,BUILD_MS,19.865099999999998,3.023871596700715,10,abb
 asteroids,10000,rubro_negra,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,10000,rubro_negra,year,INDEXED_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,rubro_negra,year,INPUT_RECORDS,10000.0,0.0,10,abb
 asteroids,10000,rubro_negra,year,INSERT_COMPARISONS,55897.0,0.0,10,abb
 asteroids,10000,rubro_negra,year,RECOLORS,158.0,0.0,10,abb
 asteroids,10000,rubro_negra,year,ROTATIONS,43.0,0.0,10,abb
-asteroids,10000,rubro_negra,year,SAVE_INDEX_MS,0.5849,0.1789558915238923,10,abb
+asteroids,10000,rubro_negra,year,SAVE_INDEX_MS,0.5472,0.14047601614194186,10,abb
 asteroids,10000,rubro_negra,year,TREE_HEIGHT,7.0,0.0,10,abb
-asteroids,50000,abb,asteroid_designation,BUILD_MS,213.79410000000001,13.267002495330702,10,abb
+asteroids,50000,abb,asteroid_designation,BUILD_MS,157.949,41.4427003785548,10,abb
 asteroids,50000,abb,asteroid_designation,DISTINCT_KEYS,19321.0,0.0,10,abb
 asteroids,50000,abb,asteroid_designation,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,abb,asteroid_designation,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,abb,asteroid_designation,INSERT_COMPARISONS,772478.0,0.0,10,abb
 asteroids,50000,abb,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,50000,abb,asteroid_designation,ROTATIONS,0.0,0.0,10,abb
-asteroids,50000,abb,asteroid_designation,SAVE_INDEX_MS,13.059800000000001,3.9080760768212053,10,abb
+asteroids,50000,abb,asteroid_designation,SAVE_INDEX_MS,12.0593,5.024174759212811,10,abb
 asteroids,50000,abb,asteroid_designation,TREE_HEIGHT,31.0,0.0,10,abb
-asteroids,50000,abb,on_sentry_list,BUILD_MS,173.9116,17.223692668982324,10,abb
+asteroids,50000,abb,on_sentry_list,BUILD_MS,100.9946,23.86405163141135,10,abb
 asteroids,50000,abb,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,50000,abb,on_sentry_list,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,abb,on_sentry_list,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,abb,on_sentry_list,INSERT_COMPARISONS,52926.0,0.0,10,abb
 asteroids,50000,abb,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,50000,abb,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,50000,abb,on_sentry_list,SAVE_INDEX_MS,1.8041,0.540490199314988,10,abb
+asteroids,50000,abb,on_sentry_list,SAVE_INDEX_MS,2.0982,0.9641564879900635,10,abb
 asteroids,50000,abb,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,50000,abb,year,BUILD_MS,177.6544,17.470675565389882,10,abb
+asteroids,50000,abb,year,BUILD_MS,100.8414,11.315742556279723,10,abb
 asteroids,50000,abb,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,50000,abb,year,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,abb,year,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,abb,year,INSERT_COMPARISONS,359671.0,0.0,10,abb
 asteroids,50000,abb,year,RECOLORS,0.0,0.0,10,abb
 asteroids,50000,abb,year,ROTATIONS,0.0,0.0,10,abb
-asteroids,50000,abb,year,SAVE_INDEX_MS,1.9592,0.4748119627810572,10,abb
+asteroids,50000,abb,year,SAVE_INDEX_MS,1.8024,0.5118993390631925,10,abb
 asteroids,50000,abb,year,TREE_HEIGHT,12.0,0.0,10,abb
-asteroids,50000,avl,asteroid_designation,BUILD_MS,208.7889,13.080770980081162,10,abb
+asteroids,50000,avl,asteroid_designation,BUILD_MS,158.9025,55.74699726891126,10,abb
 asteroids,50000,avl,asteroid_designation,DISTINCT_KEYS,19321.0,0.0,10,abb
 asteroids,50000,avl,asteroid_designation,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,avl,asteroid_designation,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,avl,asteroid_designation,INSERT_COMPARISONS,639347.0,0.0,10,abb
 asteroids,50000,avl,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,50000,avl,asteroid_designation,ROTATIONS,13389.0,0.0,10,abb
-asteroids,50000,avl,asteroid_designation,SAVE_INDEX_MS,10.1733,2.9800584651237223,10,abb
+asteroids,50000,avl,asteroid_designation,SAVE_INDEX_MS,12.7394,5.519433227746808,10,abb
 asteroids,50000,avl,asteroid_designation,TREE_HEIGHT,17.0,0.0,10,abb
-asteroids,50000,avl,on_sentry_list,BUILD_MS,165.45600000000002,7.836319827855702,10,abb
+asteroids,50000,avl,on_sentry_list,BUILD_MS,108.6366,36.68491781584846,10,abb
 asteroids,50000,avl,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,50000,avl,on_sentry_list,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,avl,on_sentry_list,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,avl,on_sentry_list,INSERT_COMPARISONS,52926.0,0.0,10,abb
 asteroids,50000,avl,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,50000,avl,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,50000,avl,on_sentry_list,SAVE_INDEX_MS,1.899,0.6362403459210817,10,abb
+asteroids,50000,avl,on_sentry_list,SAVE_INDEX_MS,2.036,0.5896021257311296,10,abb
 asteroids,50000,avl,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,50000,avl,year,BUILD_MS,168.46359999999999,12.76191732547356,10,abb
+asteroids,50000,avl,year,BUILD_MS,95.4372,8.878372408399088,10,abb
 asteroids,50000,avl,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,50000,avl,year,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,avl,year,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,avl,year,INSERT_COMPARISONS,281148.0,0.0,10,abb
 asteroids,50000,avl,year,RECOLORS,0.0,0.0,10,abb
 asteroids,50000,avl,year,ROTATIONS,51.0,0.0,10,abb
-asteroids,50000,avl,year,SAVE_INDEX_MS,1.6722,0.35092601309487825,10,abb
+asteroids,50000,avl,year,SAVE_INDEX_MS,1.8738,0.3251990159886712,10,abb
 asteroids,50000,avl,year,TREE_HEIGHT,7.0,0.0,10,abb
-asteroids,50000,rubro_negra,asteroid_designation,BUILD_MS,210.1153,11.870805514650922,10,abb
+asteroids,50000,rubro_negra,asteroid_designation,BUILD_MS,151.784,40.33677222529779,10,abb
 asteroids,50000,rubro_negra,asteroid_designation,DISTINCT_KEYS,19321.0,0.0,10,abb
 asteroids,50000,rubro_negra,asteroid_designation,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,rubro_negra,asteroid_designation,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,rubro_negra,asteroid_designation,INSERT_COMPARISONS,641839.0,0.0,10,abb
 asteroids,50000,rubro_negra,asteroid_designation,RECOLORS,44433.0,0.0,10,abb
 asteroids,50000,rubro_negra,asteroid_designation,ROTATIONS,11186.0,0.0,10,abb
-asteroids,50000,rubro_negra,asteroid_designation,SAVE_INDEX_MS,10.2224,2.7474958780678818,10,abb
+asteroids,50000,rubro_negra,asteroid_designation,SAVE_INDEX_MS,14.2788,5.617027343513452,10,abb
 asteroids,50000,rubro_negra,asteroid_designation,TREE_HEIGHT,17.0,0.0,10,abb
-asteroids,50000,rubro_negra,on_sentry_list,BUILD_MS,161.7466,11.404386399783006,10,abb
+asteroids,50000,rubro_negra,on_sentry_list,BUILD_MS,95.8284,20.21814541005733,10,abb
 asteroids,50000,rubro_negra,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,50000,rubro_negra,on_sentry_list,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,rubro_negra,on_sentry_list,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,rubro_negra,on_sentry_list,INSERT_COMPARISONS,52926.0,0.0,10,abb
 asteroids,50000,rubro_negra,on_sentry_list,RECOLORS,1.0,0.0,10,abb
 asteroids,50000,rubro_negra,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,50000,rubro_negra,on_sentry_list,SAVE_INDEX_MS,1.6508,0.42163881330931674,10,abb
+asteroids,50000,rubro_negra,on_sentry_list,SAVE_INDEX_MS,1.8998,0.7361051857203863,10,abb
 asteroids,50000,rubro_negra,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,50000,rubro_negra,year,BUILD_MS,169.551,9.04980603843714,10,abb
+asteroids,50000,rubro_negra,year,BUILD_MS,103.39580000000001,17.55792899581902,10,abb
 asteroids,50000,rubro_negra,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,50000,rubro_negra,year,INDEXED_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,rubro_negra,year,INPUT_RECORDS,50000.0,0.0,10,abb
 asteroids,50000,rubro_negra,year,INSERT_COMPARISONS,280668.0,0.0,10,abb
 asteroids,50000,rubro_negra,year,RECOLORS,158.0,0.0,10,abb
 asteroids,50000,rubro_negra,year,ROTATIONS,43.0,0.0,10,abb
-asteroids,50000,rubro_negra,year,SAVE_INDEX_MS,1.585,0.19077677473366025,10,abb
+asteroids,50000,rubro_negra,year,SAVE_INDEX_MS,1.8143,0.3664490414778021,10,abb
 asteroids,50000,rubro_negra,year,TREE_HEIGHT,7.0,0.0,10,abb
-asteroids,89227,abb,asteroid_designation,BUILD_MS,396.29200000000003,18.291087258856727,10,abb
+asteroids,89227,abb,asteroid_designation,BUILD_MS,233.1302,42.82467609736756,10,abb
 asteroids,89227,abb,asteroid_designation,DISTINCT_KEYS,25034.0,0.0,10,abb
 asteroids,89227,abb,asteroid_designation,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,abb,asteroid_designation,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,abb,asteroid_designation,INSERT_COMPARISONS,1626957.0,0.0,10,abb
 asteroids,89227,abb,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,89227,abb,asteroid_designation,ROTATIONS,0.0,0.0,10,abb
-asteroids,89227,abb,asteroid_designation,SAVE_INDEX_MS,15.2161,3.84492454629043,10,abb
+asteroids,89227,abb,asteroid_designation,SAVE_INDEX_MS,13.8583,2.917145257877221,10,abb
 asteroids,89227,abb,asteroid_designation,TREE_HEIGHT,41.0,0.0,10,abb
-asteroids,89227,abb,on_sentry_list,BUILD_MS,279.4139,17.207669881964446,10,abb
+asteroids,89227,abb,on_sentry_list,BUILD_MS,151.79410000000001,18.682864718773725,10,abb
 asteroids,89227,abb,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,89227,abb,on_sentry_list,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,abb,on_sentry_list,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,abb,on_sentry_list,INSERT_COMPARISONS,94461.0,0.0,10,abb
 asteroids,89227,abb,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,89227,abb,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,89227,abb,on_sentry_list,SAVE_INDEX_MS,3.2566,1.5372539875447462,10,abb
+asteroids,89227,abb,on_sentry_list,SAVE_INDEX_MS,2.8082,0.5224276239080607,10,abb
 asteroids,89227,abb,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,89227,abb,year,BUILD_MS,335.4841,15.786362493198565,10,abb
+asteroids,89227,abb,year,BUILD_MS,200.884,24.584103526918007,10,abb
 asteroids,89227,abb,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,89227,abb,year,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,abb,year,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,abb,year,INSERT_COMPARISONS,2886755.0,0.0,10,abb
 asteroids,89227,abb,year,RECOLORS,0.0,0.0,10,abb
 asteroids,89227,abb,year,ROTATIONS,0.0,0.0,10,abb
-asteroids,89227,abb,year,SAVE_INDEX_MS,2.8763,0.5414484791331079,10,abb
+asteroids,89227,abb,year,SAVE_INDEX_MS,2.5638,0.5295580547336933,10,abb
 asteroids,89227,abb,year,TREE_HEIGHT,81.0,0.0,10,abb
-asteroids,89227,avl,asteroid_designation,BUILD_MS,372.5093,11.250520304511353,10,abb
+asteroids,89227,avl,asteroid_designation,BUILD_MS,224.3217,35.325952358161715,10,abb
 asteroids,89227,avl,asteroid_designation,DISTINCT_KEYS,25034.0,0.0,10,abb
 asteroids,89227,avl,asteroid_designation,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,avl,asteroid_designation,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,avl,asteroid_designation,INSERT_COMPARISONS,1210427.0,0.0,10,abb
 asteroids,89227,avl,asteroid_designation,RECOLORS,0.0,0.0,10,abb
 asteroids,89227,avl,asteroid_designation,ROTATIONS,18085.0,0.0,10,abb
-asteroids,89227,avl,asteroid_designation,SAVE_INDEX_MS,15.3064,3.3575994466946835,10,abb
+asteroids,89227,avl,asteroid_designation,SAVE_INDEX_MS,14.7461,4.360477890476379,10,abb
 asteroids,89227,avl,asteroid_designation,TREE_HEIGHT,17.0,0.0,10,abb
-asteroids,89227,avl,on_sentry_list,BUILD_MS,288.0849,24.870311991296866,10,abb
+asteroids,89227,avl,on_sentry_list,BUILD_MS,148.4651,23.092840287509986,10,abb
 asteroids,89227,avl,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,89227,avl,on_sentry_list,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,avl,on_sentry_list,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,avl,on_sentry_list,INSERT_COMPARISONS,94461.0,0.0,10,abb
 asteroids,89227,avl,on_sentry_list,RECOLORS,0.0,0.0,10,abb
 asteroids,89227,avl,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,89227,avl,on_sentry_list,SAVE_INDEX_MS,3.2179,1.1635537947741537,10,abb
+asteroids,89227,avl,on_sentry_list,SAVE_INDEX_MS,3.1578999999999997,1.275961550274058,10,abb
 asteroids,89227,avl,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,89227,avl,year,BUILD_MS,283.0726,15.982483621487342,10,abb
+asteroids,89227,avl,year,BUILD_MS,159.2095,19.083382132397574,10,abb
 asteroids,89227,avl,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,89227,avl,year,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,avl,year,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,avl,year,INSERT_COMPARISONS,431879.0,0.0,10,abb
 asteroids,89227,avl,year,RECOLORS,0.0,0.0,10,abb
 asteroids,89227,avl,year,ROTATIONS,74.0,0.0,10,abb
-asteroids,89227,avl,year,SAVE_INDEX_MS,2.9709,1.0457433772733686,10,abb
+asteroids,89227,avl,year,SAVE_INDEX_MS,2.5066,0.2519326188575915,10,abb
 asteroids,89227,avl,year,TREE_HEIGHT,7.0,0.0,10,abb
-asteroids,89227,rubro_negra,asteroid_designation,BUILD_MS,369.5155,9.859753763546935,10,abb
+asteroids,89227,rubro_negra,asteroid_designation,BUILD_MS,227.3302,29.100885083141755,10,abb
 asteroids,89227,rubro_negra,asteroid_designation,DISTINCT_KEYS,25034.0,0.0,10,abb
 asteroids,89227,rubro_negra,asteroid_designation,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,rubro_negra,asteroid_designation,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,rubro_negra,asteroid_designation,INSERT_COMPARISONS,1313176.0,0.0,10,abb
 asteroids,89227,rubro_negra,asteroid_designation,RECOLORS,58874.0,0.0,10,abb
 asteroids,89227,rubro_negra,asteroid_designation,ROTATIONS,14987.0,0.0,10,abb
-asteroids,89227,rubro_negra,asteroid_designation,SAVE_INDEX_MS,15.3763,3.348348118434256,10,abb
+asteroids,89227,rubro_negra,asteroid_designation,SAVE_INDEX_MS,15.1218,2.6557047526661037,10,abb
 asteroids,89227,rubro_negra,asteroid_designation,TREE_HEIGHT,20.0,0.0,10,abb
-asteroids,89227,rubro_negra,on_sentry_list,BUILD_MS,286.1111,14.898003478840897,10,abb
+asteroids,89227,rubro_negra,on_sentry_list,BUILD_MS,146.73329999999999,15.636994241221684,10,abb
 asteroids,89227,rubro_negra,on_sentry_list,DISTINCT_KEYS,2.0,0.0,10,abb
 asteroids,89227,rubro_negra,on_sentry_list,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,rubro_negra,on_sentry_list,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,rubro_negra,on_sentry_list,INSERT_COMPARISONS,94461.0,0.0,10,abb
 asteroids,89227,rubro_negra,on_sentry_list,RECOLORS,1.0,0.0,10,abb
 asteroids,89227,rubro_negra,on_sentry_list,ROTATIONS,0.0,0.0,10,abb
-asteroids,89227,rubro_negra,on_sentry_list,SAVE_INDEX_MS,2.7051,0.401777840769415,10,abb
+asteroids,89227,rubro_negra,on_sentry_list,SAVE_INDEX_MS,2.6318,0.5291844458955476,10,abb
 asteroids,89227,rubro_negra,on_sentry_list,TREE_HEIGHT,2.0,0.0,10,abb
-asteroids,89227,rubro_negra,year,BUILD_MS,292.9697,16.00019772134777,10,abb
+asteroids,89227,rubro_negra,year,BUILD_MS,160.8563,22.36624527695449,10,abb
 asteroids,89227,rubro_negra,year,DISTINCT_KEYS,81.0,0.0,10,abb
 asteroids,89227,rubro_negra,year,INDEXED_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,rubro_negra,year,INPUT_RECORDS,89227.0,0.0,10,abb
 asteroids,89227,rubro_negra,year,INSERT_COMPARISONS,586306.0,0.0,10,abb
 asteroids,89227,rubro_negra,year,RECOLORS,351.0,0.0,10,abb
 asteroids,89227,rubro_negra,year,ROTATIONS,71.0,0.0,10,abb
-asteroids,89227,rubro_negra,year,SAVE_INDEX_MS,3.075,0.7479649427316467,10,abb
+asteroids,89227,rubro_negra,year,SAVE_INDEX_MS,2.56,0.6323337726232878,10,abb
 asteroids,89227,rubro_negra,year,TREE_HEIGHT,10.0,0.0,10,abb
-games,1000,abb,AppID,BUILD_MS,68.8454,17.115094528255202,10,abb
+games,1000,abb,AppID,BUILD_MS,72.7869,28.47325752136165,10,abb
 games,1000,abb,AppID,DISTINCT_KEYS,1000.0,0.0,10,abb
 games,1000,abb,AppID,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,abb,AppID,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,abb,AppID,INSERT_COMPARISONS,11392.0,0.0,10,abb
 games,1000,abb,AppID,RECOLORS,0.0,0.0,10,abb
 games,1000,abb,AppID,ROTATIONS,0.0,0.0,10,abb
-games,1000,abb,AppID,SAVE_INDEX_MS,1.3248,0.4519601260681694,10,abb
+games,1000,abb,AppID,SAVE_INDEX_MS,1.5144,0.7094145003686726,10,abb
 games,1000,abb,AppID,TREE_HEIGHT,23.0,0.0,10,abb
-games,1000,abb,Genres,BUILD_MS,75.2165,25.94066231164244,10,abb
+games,1000,abb,Genres,BUILD_MS,74.6463,26.78301095035184,10,abb
 games,1000,abb,Genres,DISTINCT_KEYS,270.0,0.0,10,abb
 games,1000,abb,Genres,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,abb,Genres,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,abb,Genres,INSERT_COMPARISONS,7591.0,0.0,10,abb
 games,1000,abb,Genres,RECOLORS,0.0,0.0,10,abb
 games,1000,abb,Genres,ROTATIONS,0.0,0.0,10,abb
-games,1000,abb,Genres,SAVE_INDEX_MS,0.7477,0.25835464428227767,10,abb
+games,1000,abb,Genres,SAVE_INDEX_MS,0.8235,0.36390421511405685,10,abb
 games,1000,abb,Genres,TREE_HEIGHT,20.0,0.0,10,abb
-games,1000,abb,Release date,BUILD_MS,78.619,25.525536968995493,10,abb
+games,1000,abb,Release date,BUILD_MS,65.0508,31.492837022620453,10,abb
 games,1000,abb,Release date,DISTINCT_KEYS,826.0,0.0,10,abb
 games,1000,abb,Release date,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,abb,Release date,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,abb,Release date,INSERT_COMPARISONS,11077.0,0.0,10,abb
 games,1000,abb,Release date,RECOLORS,0.0,0.0,10,abb
 games,1000,abb,Release date,ROTATIONS,0.0,0.0,10,abb
-games,1000,abb,Release date,SAVE_INDEX_MS,1.1299,0.40950063085014493,10,abb
+games,1000,abb,Release date,SAVE_INDEX_MS,1.1041,0.5113664591616814,10,abb
 games,1000,abb,Release date,TREE_HEIGHT,24.0,0.0,10,abb
-games,1000,avl,AppID,BUILD_MS,76.5018,22.421180055176993,10,abb
+games,1000,avl,AppID,BUILD_MS,70.4122,23.710512585489727,10,abb
 games,1000,avl,AppID,DISTINCT_KEYS,1000.0,0.0,10,abb
 games,1000,avl,AppID,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,avl,AppID,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,avl,AppID,INSERT_COMPARISONS,8712.0,0.0,10,abb
 games,1000,avl,AppID,RECOLORS,0.0,0.0,10,abb
 games,1000,avl,AppID,ROTATIONS,692.0,0.0,10,abb
-games,1000,avl,AppID,SAVE_INDEX_MS,1.6548,0.5445821639875229,10,abb
+games,1000,avl,AppID,SAVE_INDEX_MS,1.3431,0.6506640112650733,10,abb
 games,1000,avl,AppID,TREE_HEIGHT,12.0,0.0,10,abb
-games,1000,avl,Genres,BUILD_MS,92.1601,25.457423909343223,10,abb
+games,1000,avl,Genres,BUILD_MS,59.5987,27.82530770140337,10,abb
 games,1000,avl,Genres,DISTINCT_KEYS,270.0,0.0,10,abb
 games,1000,avl,Genres,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,avl,Genres,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,avl,Genres,INSERT_COMPARISONS,6047.0,0.0,10,abb
 games,1000,avl,Genres,RECOLORS,0.0,0.0,10,abb
 games,1000,avl,Genres,ROTATIONS,178.0,0.0,10,abb
-games,1000,avl,Genres,SAVE_INDEX_MS,0.8612,0.276104167138258,10,abb
+games,1000,avl,Genres,SAVE_INDEX_MS,0.6947,0.3615144226414456,10,abb
 games,1000,avl,Genres,TREE_HEIGHT,10.0,0.0,10,abb
-games,1000,avl,Release date,BUILD_MS,66.6404,31.32633073949134,10,abb
+games,1000,avl,Release date,BUILD_MS,65.6989,19.549047839558156,10,abb
 games,1000,avl,Release date,DISTINCT_KEYS,826.0,0.0,10,abb
 games,1000,avl,Release date,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,avl,Release date,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,avl,Release date,INSERT_COMPARISONS,8424.0,0.0,10,abb
 games,1000,avl,Release date,RECOLORS,0.0,0.0,10,abb
 games,1000,avl,Release date,ROTATIONS,574.0,0.0,10,abb
-games,1000,avl,Release date,SAVE_INDEX_MS,0.9652000000000001,0.367129647097286,10,abb
+games,1000,avl,Release date,SAVE_INDEX_MS,1.2207999999999999,0.41726458432669955,10,abb
 games,1000,avl,Release date,TREE_HEIGHT,12.0,0.0,10,abb
-games,1000,rubro_negra,AppID,BUILD_MS,87.3892,28.553198893760865,10,abb
+games,1000,rubro_negra,AppID,BUILD_MS,67.3428,24.764779662523416,10,abb
 games,1000,rubro_negra,AppID,DISTINCT_KEYS,1000.0,0.0,10,abb
 games,1000,rubro_negra,AppID,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,rubro_negra,AppID,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,rubro_negra,AppID,INSERT_COMPARISONS,8789.0,0.0,10,abb
 games,1000,rubro_negra,AppID,RECOLORS,2312.0,0.0,10,abb
 games,1000,rubro_negra,AppID,ROTATIONS,572.0,0.0,10,abb
-games,1000,rubro_negra,AppID,SAVE_INDEX_MS,1.494,0.5871365542472495,10,abb
+games,1000,rubro_negra,AppID,SAVE_INDEX_MS,1.2146000000000001,0.6925314593736679,10,abb
 games,1000,rubro_negra,AppID,TREE_HEIGHT,13.0,0.0,10,abb
-games,1000,rubro_negra,Genres,BUILD_MS,78.8048,24.318870897583494,10,abb
+games,1000,rubro_negra,Genres,BUILD_MS,68.6481,28.85411866787825,10,abb
 games,1000,rubro_negra,Genres,DISTINCT_KEYS,270.0,0.0,10,abb
 games,1000,rubro_negra,Genres,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,rubro_negra,Genres,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,rubro_negra,Genres,INSERT_COMPARISONS,6054.0,0.0,10,abb
 games,1000,rubro_negra,Genres,RECOLORS,614.0,0.0,10,abb
 games,1000,rubro_negra,Genres,ROTATIONS,155.0,0.0,10,abb
-games,1000,rubro_negra,Genres,SAVE_INDEX_MS,0.7766,0.2354235898687017,10,abb
+games,1000,rubro_negra,Genres,SAVE_INDEX_MS,0.6887,0.26970314957168906,10,abb
 games,1000,rubro_negra,Genres,TREE_HEIGHT,10.0,0.0,10,abb
-games,1000,rubro_negra,Release date,BUILD_MS,63.4899,28.220177259266897,10,abb
+games,1000,rubro_negra,Release date,BUILD_MS,59.9277,25.104093964708007,10,abb
 games,1000,rubro_negra,Release date,DISTINCT_KEYS,826.0,0.0,10,abb
 games,1000,rubro_negra,Release date,INDEXED_RECORDS,1000.0,0.0,10,abb
 games,1000,rubro_negra,Release date,INPUT_RECORDS,1000.0,0.0,10,abb
 games,1000,rubro_negra,Release date,INSERT_COMPARISONS,8470.0,0.0,10,abb
 games,1000,rubro_negra,Release date,RECOLORS,1878.0,0.0,10,abb
 games,1000,rubro_negra,Release date,ROTATIONS,478.0,0.0,10,abb
-games,1000,rubro_negra,Release date,SAVE_INDEX_MS,1.0898,0.5258719320223213,10,abb
+games,1000,rubro_negra,Release date,SAVE_INDEX_MS,1.1027,0.48779163356681077,10,abb
 games,1000,rubro_negra,Release date,TREE_HEIGHT,12.0,0.0,10,abb
-games,10000,abb,AppID,BUILD_MS,273.0134,12.58056443001576,10,abb
+games,10000,abb,AppID,BUILD_MS,239.5854,12.555300024735013,10,abb
 games,10000,abb,AppID,DISTINCT_KEYS,10000.0,0.0,10,abb
 games,10000,abb,AppID,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,abb,AppID,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,abb,AppID,INSERT_COMPARISONS,160414.0,0.0,10,abb
 games,10000,abb,AppID,RECOLORS,0.0,0.0,10,abb
 games,10000,abb,AppID,ROTATIONS,0.0,0.0,10,abb
-games,10000,abb,AppID,SAVE_INDEX_MS,4.0361,1.7390233817353413,10,abb
+games,10000,abb,AppID,SAVE_INDEX_MS,3.6736,1.3684908313743118,10,abb
 games,10000,abb,AppID,TREE_HEIGHT,31.0,0.0,10,abb
-games,10000,abb,Genres,BUILD_MS,258.7345,16.394219165777784,10,abb
+games,10000,abb,Genres,BUILD_MS,231.6577,6.016031047681407,10,abb
 games,10000,abb,Genres,DISTINCT_KEYS,889.0,0.0,10,abb
 games,10000,abb,Genres,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,abb,Genres,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,abb,Genres,INSERT_COMPARISONS,82590.0,0.0,10,abb
 games,10000,abb,Genres,RECOLORS,0.0,0.0,10,abb
 games,10000,abb,Genres,ROTATIONS,0.0,0.0,10,abb
-games,10000,abb,Genres,SAVE_INDEX_MS,0.6681,0.10415847967827148,10,abb
+games,10000,abb,Genres,SAVE_INDEX_MS,0.6549,0.04872929759851301,10,abb
 games,10000,abb,Genres,TREE_HEIGHT,24.0,0.0,10,abb
-games,10000,abb,Release date,BUILD_MS,266.8525,16.376540282095945,10,abb
+games,10000,abb,Release date,BUILD_MS,233.4245,6.474088803324627,10,abb
 games,10000,abb,Release date,DISTINCT_KEYS,3263.0,0.0,10,abb
 games,10000,abb,Release date,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,abb,Release date,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,abb,Release date,INSERT_COMPARISONS,137611.0,0.0,10,abb
 games,10000,abb,Release date,RECOLORS,0.0,0.0,10,abb
 games,10000,abb,Release date,ROTATIONS,0.0,0.0,10,abb
-games,10000,abb,Release date,SAVE_INDEX_MS,1.5091,0.440024860408793,10,abb
+games,10000,abb,Release date,SAVE_INDEX_MS,1.3305,0.19389530393717347,10,abb
 games,10000,abb,Release date,TREE_HEIGHT,28.0,0.0,10,abb
-games,10000,avl,AppID,BUILD_MS,271.9999,8.507602710386621,10,abb
+games,10000,avl,AppID,BUILD_MS,241.4541,6.404021522102779,10,abb
 games,10000,avl,AppID,DISTINCT_KEYS,10000.0,0.0,10,abb
 games,10000,avl,AppID,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,avl,AppID,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,avl,AppID,INSERT_COMPARISONS,121069.0,0.0,10,abb
 games,10000,avl,AppID,RECOLORS,0.0,0.0,10,abb
 games,10000,avl,AppID,ROTATIONS,6938.0,0.0,10,abb
-games,10000,avl,AppID,SAVE_INDEX_MS,4.8751999999999995,1.3285103437058114,10,abb
+games,10000,avl,AppID,SAVE_INDEX_MS,4.8362,2.0934906947223073,10,abb
 games,10000,avl,AppID,TREE_HEIGHT,16.0,0.0,10,abb
-games,10000,avl,Genres,BUILD_MS,271.8364,13.676750834089866,10,abb
+games,10000,avl,Genres,BUILD_MS,232.96179999999998,9.26385339550089,10,abb
 games,10000,avl,Genres,DISTINCT_KEYS,889.0,0.0,10,abb
 games,10000,avl,Genres,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,avl,Genres,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,avl,Genres,INSERT_COMPARISONS,72601.0,0.0,10,abb
 games,10000,avl,Genres,RECOLORS,0.0,0.0,10,abb
 games,10000,avl,Genres,ROTATIONS,615.0,0.0,10,abb
-games,10000,avl,Genres,SAVE_INDEX_MS,0.9036,0.32688400932984707,10,abb
+games,10000,avl,Genres,SAVE_INDEX_MS,0.6961,0.07060602744179217,10,abb
 games,10000,avl,Genres,TREE_HEIGHT,12.0,0.0,10,abb
-games,10000,avl,Release date,BUILD_MS,278.3115,9.445405611548216,10,abb
+games,10000,avl,Release date,BUILD_MS,239.8834,9.124492731105654,10,abb
 games,10000,avl,Release date,DISTINCT_KEYS,3263.0,0.0,10,abb
 games,10000,avl,Release date,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,avl,Release date,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,avl,Release date,INSERT_COMPARISONS,103416.0,0.0,10,abb
 games,10000,avl,Release date,RECOLORS,0.0,0.0,10,abb
 games,10000,avl,Release date,ROTATIONS,2317.0,0.0,10,abb
-games,10000,avl,Release date,SAVE_INDEX_MS,1.7558,0.5072439255427313,10,abb
+games,10000,avl,Release date,SAVE_INDEX_MS,1.9085,0.874165919923418,10,abb
 games,10000,avl,Release date,TREE_HEIGHT,14.0,0.0,10,abb
-games,10000,rubro_negra,AppID,BUILD_MS,273.2093,16.179477391985742,10,abb
+games,10000,rubro_negra,AppID,BUILD_MS,239.5533,9.787992122437002,10,abb
 games,10000,rubro_negra,AppID,DISTINCT_KEYS,10000.0,0.0,10,abb
 games,10000,rubro_negra,AppID,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,rubro_negra,AppID,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,rubro_negra,AppID,INSERT_COMPARISONS,121636.0,0.0,10,abb
 games,10000,rubro_negra,AppID,RECOLORS,23109.0,0.0,10,abb
 games,10000,rubro_negra,AppID,ROTATIONS,5766.0,0.0,10,abb
-games,10000,rubro_negra,AppID,SAVE_INDEX_MS,4.3232,1.4069948116464397,10,abb
+games,10000,rubro_negra,AppID,SAVE_INDEX_MS,4.6502,1.699081961269412,10,abb
 games,10000,rubro_negra,AppID,TREE_HEIGHT,16.0,0.0,10,abb
-games,10000,rubro_negra,Genres,BUILD_MS,258.3424,16.121160236713038,10,abb
+games,10000,rubro_negra,Genres,BUILD_MS,231.9908,10.837752911825298,10,abb
 games,10000,rubro_negra,Genres,DISTINCT_KEYS,889.0,0.0,10,abb
 games,10000,rubro_negra,Genres,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,rubro_negra,Genres,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,rubro_negra,Genres,INSERT_COMPARISONS,72321.0,0.0,10,abb
 games,10000,rubro_negra,Genres,RECOLORS,2035.0,0.0,10,abb
 games,10000,rubro_negra,Genres,ROTATIONS,505.0,0.0,10,abb
-games,10000,rubro_negra,Genres,SAVE_INDEX_MS,0.7827,0.157772022586741,10,abb
+games,10000,rubro_negra,Genres,SAVE_INDEX_MS,0.8539,0.3307817172161189,10,abb
 games,10000,rubro_negra,Genres,TREE_HEIGHT,12.0,0.0,10,abb
-games,10000,rubro_negra,Release date,BUILD_MS,273.7384,20.88858303369464,10,abb
+games,10000,rubro_negra,Release date,BUILD_MS,233.02779999999998,5.722560786532158,10,abb
 games,10000,rubro_negra,Release date,DISTINCT_KEYS,3263.0,0.0,10,abb
 games,10000,rubro_negra,Release date,INDEXED_RECORDS,10000.0,0.0,10,abb
 games,10000,rubro_negra,Release date,INPUT_RECORDS,10000.0,0.0,10,abb
 games,10000,rubro_negra,Release date,INSERT_COMPARISONS,103589.0,0.0,10,abb
 games,10000,rubro_negra,Release date,RECOLORS,7649.0,0.0,10,abb
 games,10000,rubro_negra,Release date,ROTATIONS,1940.0,0.0,10,abb
-games,10000,rubro_negra,Release date,SAVE_INDEX_MS,1.6929,0.5005593426913093,10,abb
+games,10000,rubro_negra,Release date,SAVE_INDEX_MS,2.0282,0.7036667140375794,10,abb
 games,10000,rubro_negra,Release date,TREE_HEIGHT,14.0,0.0,10,abb
-games,100000,abb,AppID,BUILD_MS,2716.4642,49.180227532797915,10,abb
+games,100000,abb,AppID,BUILD_MS,2488.8588,44.050221630921826,10,abb
 games,100000,abb,AppID,DISTINCT_KEYS,100000.0,0.0,10,abb
 games,100000,abb,AppID,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,abb,AppID,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,abb,AppID,INSERT_COMPARISONS,2069456.0,0.0,10,abb
 games,100000,abb,AppID,RECOLORS,0.0,0.0,10,abb
 games,100000,abb,AppID,ROTATIONS,0.0,0.0,10,abb
-games,100000,abb,AppID,SAVE_INDEX_MS,61.729,3.488062690568124,10,abb
+games,100000,abb,AppID,SAVE_INDEX_MS,63.0443,2.5582397615895545,10,abb
 games,100000,abb,AppID,TREE_HEIGHT,40.0,0.0,10,abb
-games,100000,abb,Genres,BUILD_MS,2471.8063,27.27054445551097,10,abb
+games,100000,abb,Genres,BUILD_MS,2220.4311,29.81190885255987,10,abb
 games,100000,abb,Genres,DISTINCT_KEYS,2633.0,0.0,10,abb
 games,100000,abb,Genres,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,abb,Genres,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,abb,Genres,INSERT_COMPARISONS,848419.0,0.0,10,abb
 games,100000,abb,Genres,RECOLORS,0.0,0.0,10,abb
 games,100000,abb,Genres,ROTATIONS,0.0,0.0,10,abb
-games,100000,abb,Genres,SAVE_INDEX_MS,4.6348,1.349714109646105,10,abb
+games,100000,abb,Genres,SAVE_INDEX_MS,3.8319,0.5761700077041305,10,abb
 games,100000,abb,Genres,TREE_HEIGHT,28.0,0.0,10,abb
-games,100000,abb,Release date,BUILD_MS,2567.9948,66.64723003296284,10,abb
+games,100000,abb,Release date,BUILD_MS,2293.539,24.002840845755504,10,abb
 games,100000,abb,Release date,DISTINCT_KEYS,5006.0,0.0,10,abb
 games,100000,abb,Release date,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,abb,Release date,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,abb,Release date,INSERT_COMPARISONS,1451858.0,0.0,10,abb
 games,100000,abb,Release date,RECOLORS,0.0,0.0,10,abb
 games,100000,abb,Release date,ROTATIONS,0.0,0.0,10,abb
-games,100000,abb,Release date,SAVE_INDEX_MS,5.5873,1.3649413540515212,10,abb
+games,100000,abb,Release date,SAVE_INDEX_MS,5.0226,1.0626900039260954,10,abb
 games,100000,abb,Release date,TREE_HEIGHT,30.0,0.0,10,abb
-games,100000,avl,AppID,BUILD_MS,2662.4531,22.378238374962994,10,abb
+games,100000,avl,AppID,BUILD_MS,2448.815,25.226941361259875,10,abb
 games,100000,avl,AppID,DISTINCT_KEYS,100000.0,0.0,10,abb
 games,100000,avl,AppID,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,avl,AppID,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,avl,AppID,INSERT_COMPARISONS,1545380.0,0.0,10,abb
 games,100000,avl,AppID,RECOLORS,0.0,0.0,10,abb
 games,100000,avl,AppID,ROTATIONS,69898.0,0.0,10,abb
-games,100000,avl,AppID,SAVE_INDEX_MS,64.759,2.3687340266245394,10,abb
+games,100000,avl,AppID,SAVE_INDEX_MS,62.2455,4.393119980909545,10,abb
 games,100000,avl,AppID,TREE_HEIGHT,20.0,0.0,10,abb
-games,100000,avl,Genres,BUILD_MS,2467.8991,34.18461713321422,10,abb
+games,100000,avl,Genres,BUILD_MS,2229.5262000000002,27.4161140726479,10,abb
 games,100000,avl,Genres,DISTINCT_KEYS,2633.0,0.0,10,abb
 games,100000,avl,Genres,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,avl,Genres,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,avl,Genres,INSERT_COMPARISONS,802310.0,0.0,10,abb
 games,100000,avl,Genres,RECOLORS,0.0,0.0,10,abb
 games,100000,avl,Genres,ROTATIONS,1818.0,0.0,10,abb
-games,100000,avl,Genres,SAVE_INDEX_MS,4.4432,1.463324434293366,10,abb
+games,100000,avl,Genres,SAVE_INDEX_MS,4.7778,1.4403402992965857,10,abb
 games,100000,avl,Genres,TREE_HEIGHT,13.0,0.0,10,abb
-games,100000,avl,Release date,BUILD_MS,2532.1094,46.90789393457964,10,abb
+games,100000,avl,Release date,BUILD_MS,2296.672,40.37550318090305,10,abb
 games,100000,avl,Release date,DISTINCT_KEYS,5006.0,0.0,10,abb
 games,100000,avl,Release date,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,avl,Release date,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,avl,Release date,INSERT_COMPARISONS,1096912.0,0.0,10,abb
 games,100000,avl,Release date,RECOLORS,0.0,0.0,10,abb
 games,100000,avl,Release date,ROTATIONS,3820.0,0.0,10,abb
-games,100000,avl,Release date,SAVE_INDEX_MS,6.2479,1.5686472905730662,10,abb
+games,100000,avl,Release date,SAVE_INDEX_MS,5.9589,1.2191110103495724,10,abb
 games,100000,avl,Release date,TREE_HEIGHT,15.0,0.0,10,abb
-games,100000,rubro_negra,AppID,BUILD_MS,2667.7348,28.0871781613367,10,abb
+games,100000,rubro_negra,AppID,BUILD_MS,2450.5481,36.97651618242161,10,abb
 games,100000,rubro_negra,AppID,DISTINCT_KEYS,100000.0,0.0,10,abb
 games,100000,rubro_negra,AppID,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,rubro_negra,AppID,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,rubro_negra,AppID,INSERT_COMPARISONS,1554340.0,0.0,10,abb
 games,100000,rubro_negra,AppID,RECOLORS,231942.0,0.0,10,abb
 games,100000,rubro_negra,AppID,ROTATIONS,58428.0,0.0,10,abb
-games,100000,rubro_negra,AppID,SAVE_INDEX_MS,67.9004,3.4500075748709107,10,abb
+games,100000,rubro_negra,AppID,SAVE_INDEX_MS,68.065,3.4546346003915125,10,abb
 games,100000,rubro_negra,AppID,TREE_HEIGHT,20.0,0.0,10,abb
-games,100000,rubro_negra,Genres,BUILD_MS,2500.6267,54.51344984710966,10,abb
+games,100000,rubro_negra,Genres,BUILD_MS,2243.3158,19.64486429239632,10,abb
 games,100000,rubro_negra,Genres,DISTINCT_KEYS,2633.0,0.0,10,abb
 games,100000,rubro_negra,Genres,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,rubro_negra,Genres,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,rubro_negra,Genres,INSERT_COMPARISONS,815722.0,0.0,10,abb
 games,100000,rubro_negra,Genres,RECOLORS,6077.0,0.0,10,abb
 games,100000,rubro_negra,Genres,ROTATIONS,1530.0,0.0,10,abb
-games,100000,rubro_negra,Genres,SAVE_INDEX_MS,4.1926,0.6910200511642995,10,abb
+games,100000,rubro_negra,Genres,SAVE_INDEX_MS,4.5504,1.312681581090149,10,abb
 games,100000,rubro_negra,Genres,TREE_HEIGHT,14.0,0.0,10,abb
-games,100000,rubro_negra,Release date,BUILD_MS,2524.3803,16.647566142098814,10,abb
+games,100000,rubro_negra,Release date,BUILD_MS,2282.6523,22.022136933599786,10,abb
 games,100000,rubro_negra,Release date,DISTINCT_KEYS,5006.0,0.0,10,abb
 games,100000,rubro_negra,Release date,INDEXED_RECORDS,100000.0,0.0,10,abb
 games,100000,rubro_negra,Release date,INPUT_RECORDS,100000.0,0.0,10,abb
 games,100000,rubro_negra,Release date,INSERT_COMPARISONS,1096187.0,0.0,10,abb
 games,100000,rubro_negra,Release date,RECOLORS,12299.0,0.0,10,abb
 games,100000,rubro_negra,Release date,ROTATIONS,3204.0,0.0,10,abb
-games,100000,rubro_negra,Release date,SAVE_INDEX_MS,5.8585,1.7400285597911571,10,abb
+games,100000,rubro_negra,Release date,SAVE_INDEX_MS,6.8138,2.6421284685731017,10,abb
 games,100000,rubro_negra,Release date,TREE_HEIGHT,15.0,0.0,10,abb
-games,125855,abb,AppID,BUILD_MS,3469.4315,39.95252348378288,10,abb
+games,125855,abb,AppID,BUILD_MS,3211.1369,39.014976091666846,10,abb
 games,125855,abb,AppID,DISTINCT_KEYS,125855.0,0.0,10,abb
 games,125855,abb,AppID,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,abb,AppID,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,abb,AppID,INSERT_COMPARISONS,2500922.0,0.0,10,abb
 games,125855,abb,AppID,RECOLORS,0.0,0.0,10,abb
 games,125855,abb,AppID,ROTATIONS,0.0,0.0,10,abb
-games,125855,abb,AppID,SAVE_INDEX_MS,83.1942,3.405321449992317,10,abb
+games,125855,abb,AppID,SAVE_INDEX_MS,83.8341,3.1598118245659257,10,abb
 games,125855,abb,AppID,TREE_HEIGHT,38.0,0.0,10,abb
-games,125855,abb,Genres,BUILD_MS,3189.1594999999998,39.08935091200956,10,abb
+games,125855,abb,Genres,BUILD_MS,2932.9736,27.193965736701326,10,abb
 games,125855,abb,Genres,DISTINCT_KEYS,2923.0,0.0,10,abb
 games,125855,abb,Genres,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,abb,Genres,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,abb,Genres,INSERT_COMPARISONS,1006743.0,0.0,10,abb
 games,125855,abb,Genres,RECOLORS,0.0,0.0,10,abb
 games,125855,abb,Genres,ROTATIONS,0.0,0.0,10,abb
-games,125855,abb,Genres,SAVE_INDEX_MS,6.428,2.014522882581492,10,abb
+games,125855,abb,Genres,SAVE_INDEX_MS,5.3896,1.288616932994441,10,abb
 games,125855,abb,Genres,TREE_HEIGHT,26.0,0.0,10,abb
-games,125855,abb,Release date,BUILD_MS,3274.3556,38.199243509670566,10,abb
+games,125855,abb,Release date,BUILD_MS,3012.1094000000003,38.746852580994606,10,abb
 games,125855,abb,Release date,DISTINCT_KEYS,5141.0,0.0,10,abb
 games,125855,abb,Release date,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,abb,Release date,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,abb,Release date,INSERT_COMPARISONS,1773891.0,0.0,10,abb
 games,125855,abb,Release date,RECOLORS,0.0,0.0,10,abb
 games,125855,abb,Release date,ROTATIONS,0.0,0.0,10,abb
-games,125855,abb,Release date,SAVE_INDEX_MS,6.03,1.5985135456277986,10,abb
+games,125855,abb,Release date,SAVE_INDEX_MS,6.7021,1.7899722809771852,10,abb
 games,125855,abb,Release date,TREE_HEIGHT,28.0,0.0,10,abb
-games,125855,avl,AppID,BUILD_MS,3502.6392,44.58158064542402,10,abb
+games,125855,avl,AppID,BUILD_MS,3236.0156,48.90974929216291,10,abb
 games,125855,avl,AppID,DISTINCT_KEYS,125855.0,0.0,10,abb
 games,125855,avl,AppID,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,avl,AppID,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,avl,AppID,INSERT_COMPARISONS,1988557.0,0.0,10,abb
 games,125855,avl,AppID,RECOLORS,0.0,0.0,10,abb
 games,125855,avl,AppID,ROTATIONS,87258.0,0.0,10,abb
-games,125855,avl,AppID,SAVE_INDEX_MS,83.3068,2.6442111951287943,10,abb
+games,125855,avl,AppID,SAVE_INDEX_MS,83.9025,4.718188264577837,10,abb
 games,125855,avl,AppID,TREE_HEIGHT,20.0,0.0,10,abb
-games,125855,avl,Genres,BUILD_MS,3207.7197,27.926628419843247,10,abb
+games,125855,avl,Genres,BUILD_MS,2920.8754,30.223031409837137,10,abb
 games,125855,avl,Genres,DISTINCT_KEYS,2923.0,0.0,10,abb
 games,125855,avl,Genres,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,avl,Genres,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,avl,Genres,INSERT_COMPARISONS,1021592.0,0.0,10,abb
 games,125855,avl,Genres,RECOLORS,0.0,0.0,10,abb
 games,125855,avl,Genres,ROTATIONS,2015.0,0.0,10,abb
-games,125855,avl,Genres,SAVE_INDEX_MS,5.3449,1.5487646295605337,10,abb
+games,125855,avl,Genres,SAVE_INDEX_MS,4.8434,1.0423799904278883,10,abb
 games,125855,avl,Genres,TREE_HEIGHT,14.0,0.0,10,abb
-games,125855,avl,Release date,BUILD_MS,3249.2224,40.75695685183361,10,abb
+games,125855,avl,Release date,BUILD_MS,2975.4185,23.53867299313577,10,abb
 games,125855,avl,Release date,DISTINCT_KEYS,5141.0,0.0,10,abb
 games,125855,avl,Release date,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,avl,Release date,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,avl,Release date,INSERT_COMPARISONS,1390573.0,0.0,10,abb
 games,125855,avl,Release date,RECOLORS,0.0,0.0,10,abb
 games,125855,avl,Release date,ROTATIONS,3919.0,0.0,10,abb
-games,125855,avl,Release date,SAVE_INDEX_MS,6.5355,1.742746316083389,10,abb
+games,125855,avl,Release date,SAVE_INDEX_MS,6.3934,1.3709904935240558,10,abb
 games,125855,avl,Release date,TREE_HEIGHT,15.0,0.0,10,abb
-games,125855,rubro_negra,AppID,BUILD_MS,3469.7684,38.34483093137272,10,abb
+games,125855,rubro_negra,AppID,BUILD_MS,3231.4726,49.21606865919573,10,abb
 games,125855,rubro_negra,AppID,DISTINCT_KEYS,125855.0,0.0,10,abb
 games,125855,rubro_negra,AppID,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,rubro_negra,AppID,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,rubro_negra,AppID,INSERT_COMPARISONS,1996206.0,0.0,10,abb
 games,125855,rubro_negra,AppID,RECOLORS,290294.0,0.0,10,abb
 games,125855,rubro_negra,AppID,ROTATIONS,72737.0,0.0,10,abb
-games,125855,rubro_negra,AppID,SAVE_INDEX_MS,88.2146,5.110877445866481,10,abb
+games,125855,rubro_negra,AppID,SAVE_INDEX_MS,89.1033,4.000156803871011,10,abb
 games,125855,rubro_negra,AppID,TREE_HEIGHT,20.0,0.0,10,abb
-games,125855,rubro_negra,Genres,BUILD_MS,3212.7552,28.450160756429227,10,abb
+games,125855,rubro_negra,Genres,BUILD_MS,2936.2007,53.004994290999534,10,abb
 games,125855,rubro_negra,Genres,DISTINCT_KEYS,2923.0,0.0,10,abb
 games,125855,rubro_negra,Genres,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,rubro_negra,Genres,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,rubro_negra,Genres,INSERT_COMPARISONS,1034833.0,0.0,10,abb
 games,125855,rubro_negra,Genres,RECOLORS,6781.0,0.0,10,abb
 games,125855,rubro_negra,Genres,ROTATIONS,1705.0,0.0,10,abb
-games,125855,rubro_negra,Genres,SAVE_INDEX_MS,5.8812,1.5185500979552833,10,abb
+games,125855,rubro_negra,Genres,SAVE_INDEX_MS,6.0698,2.124410443707461,10,abb
 games,125855,rubro_negra,Genres,TREE_HEIGHT,14.0,0.0,10,abb
-games,125855,rubro_negra,Release date,BUILD_MS,3281.2795,27.834850306964345,10,abb
+games,125855,rubro_negra,Release date,BUILD_MS,3011.4689,43.592650635552495,10,abb
 games,125855,rubro_negra,Release date,DISTINCT_KEYS,5141.0,0.0,10,abb
 games,125855,rubro_negra,Release date,INDEXED_RECORDS,125855.0,0.0,10,abb
 games,125855,rubro_negra,Release date,INPUT_RECORDS,125855.0,0.0,10,abb
 games,125855,rubro_negra,Release date,INSERT_COMPARISONS,1392005.0,0.0,10,abb
 games,125855,rubro_negra,Release date,RECOLORS,12636.0,0.0,10,abb
 games,125855,rubro_negra,Release date,ROTATIONS,3301.0,0.0,10,abb
-games,125855,rubro_negra,Release date,SAVE_INDEX_MS,8.0699,2.5493292124269344,10,abb
+games,125855,rubro_negra,Release date,SAVE_INDEX_MS,8.0831,2.7080268524025635,10,abb
 games,125855,rubro_negra,Release date,TREE_HEIGHT,15.0,0.0,10,abb
-games,50000,abb,AppID,BUILD_MS,1337.4995,12.871759443318782,10,abb
+games,50000,abb,AppID,BUILD_MS,1233.3328999999999,23.806388103709562,10,abb
 games,50000,abb,AppID,DISTINCT_KEYS,50000.0,0.0,10,abb
 games,50000,abb,AppID,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,abb,AppID,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,abb,AppID,INSERT_COMPARISONS,965994.0,0.0,10,abb
 games,50000,abb,AppID,RECOLORS,0.0,0.0,10,abb
 games,50000,abb,AppID,ROTATIONS,0.0,0.0,10,abb
-games,50000,abb,AppID,SAVE_INDEX_MS,27.0592,3.6684291158175286,10,abb
+games,50000,abb,AppID,SAVE_INDEX_MS,26.2737,2.407177787368436,10,abb
 games,50000,abb,AppID,TREE_HEIGHT,36.0,0.0,10,abb
-games,50000,abb,Genres,BUILD_MS,1252.4543,43.48075851083759,10,abb
+games,50000,abb,Genres,BUILD_MS,1108.5773,30.57462323943396,10,abb
 games,50000,abb,Genres,DISTINCT_KEYS,1939.0,0.0,10,abb
 games,50000,abb,Genres,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,abb,Genres,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,abb,Genres,INSERT_COMPARISONS,423010.0,0.0,10,abb
 games,50000,abb,Genres,RECOLORS,0.0,0.0,10,abb
 games,50000,abb,Genres,ROTATIONS,0.0,0.0,10,abb
-games,50000,abb,Genres,SAVE_INDEX_MS,2.0624000000000002,0.1510409804582113,10,abb
+games,50000,abb,Genres,SAVE_INDEX_MS,2.1531,0.4190744961618797,10,abb
 games,50000,abb,Genres,TREE_HEIGHT,27.0,0.0,10,abb
-games,50000,abb,Release date,BUILD_MS,1278.5997,33.32147476411507,10,abb
+games,50000,abb,Release date,BUILD_MS,1143.0785,15.376661155068046,10,abb
 games,50000,abb,Release date,DISTINCT_KEYS,4566.0,0.0,10,abb
 games,50000,abb,Release date,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,abb,Release date,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,abb,Release date,INSERT_COMPARISONS,721179.0,0.0,10,abb
 games,50000,abb,Release date,RECOLORS,0.0,0.0,10,abb
 games,50000,abb,Release date,ROTATIONS,0.0,0.0,10,abb
-games,50000,abb,Release date,SAVE_INDEX_MS,3.9506,2.3058237477213117,10,abb
+games,50000,abb,Release date,SAVE_INDEX_MS,3.2922000000000002,1.0790678899453505,10,abb
 games,50000,abb,Release date,TREE_HEIGHT,30.0,0.0,10,abb
-games,50000,avl,AppID,BUILD_MS,1333.1879000000001,33.954168163210134,10,abb
+games,50000,avl,AppID,BUILD_MS,1190.1399,34.40203546771937,10,abb
 games,50000,avl,AppID,DISTINCT_KEYS,50000.0,0.0,10,abb
 games,50000,avl,AppID,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,avl,AppID,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,avl,AppID,INSERT_COMPARISONS,722007.0,0.0,10,abb
 games,50000,avl,AppID,RECOLORS,0.0,0.0,10,abb
 games,50000,avl,AppID,ROTATIONS,34887.0,0.0,10,abb
-games,50000,avl,AppID,SAVE_INDEX_MS,27.848,4.411827915451322,10,abb
+games,50000,avl,AppID,SAVE_INDEX_MS,27.993299999999998,3.1712705497954605,10,abb
 games,50000,avl,AppID,TREE_HEIGHT,19.0,0.0,10,abb
-games,50000,avl,Genres,BUILD_MS,1247.5326,28.478733797539384,10,abb
+games,50000,avl,Genres,BUILD_MS,1121.9231,16.40752287790238,10,abb
 games,50000,avl,Genres,DISTINCT_KEYS,1939.0,0.0,10,abb
 games,50000,avl,Genres,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,avl,Genres,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,avl,Genres,INSERT_COMPARISONS,394664.0,0.0,10,abb
 games,50000,avl,Genres,RECOLORS,0.0,0.0,10,abb
 games,50000,avl,Genres,ROTATIONS,1355.0,0.0,10,abb
-games,50000,avl,Genres,SAVE_INDEX_MS,2.6156,0.6938764219145142,10,abb
+games,50000,avl,Genres,SAVE_INDEX_MS,2.2345,0.385450457978137,10,abb
 games,50000,avl,Genres,TREE_HEIGHT,13.0,0.0,10,abb
-games,50000,avl,Release date,BUILD_MS,1281.9064,26.806456797653148,10,abb
+games,50000,avl,Release date,BUILD_MS,1140.5379,18.06463831448983,10,abb
 games,50000,avl,Release date,DISTINCT_KEYS,4566.0,0.0,10,abb
 games,50000,avl,Release date,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,avl,Release date,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,avl,Release date,INSERT_COMPARISONS,542527.0,0.0,10,abb
 games,50000,avl,Release date,RECOLORS,0.0,0.0,10,abb
 games,50000,avl,Release date,ROTATIONS,3381.0,0.0,10,abb
-games,50000,avl,Release date,SAVE_INDEX_MS,4.6706,1.826810894549418,10,abb
+games,50000,avl,Release date,SAVE_INDEX_MS,3.5638,1.249110688094178,10,abb
 games,50000,avl,Release date,TREE_HEIGHT,15.0,0.0,10,abb
-games,50000,rubro_negra,AppID,BUILD_MS,1337.7839000000001,27.419480765202916,10,abb
+games,50000,rubro_negra,AppID,BUILD_MS,1212.7632,24.96022545660284,10,abb
 games,50000,rubro_negra,AppID,DISTINCT_KEYS,50000.0,0.0,10,abb
 games,50000,rubro_negra,AppID,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,rubro_negra,AppID,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,rubro_negra,AppID,INSERT_COMPARISONS,726395.0,0.0,10,abb
 games,50000,rubro_negra,AppID,RECOLORS,115935.0,0.0,10,abb
 games,50000,rubro_negra,AppID,ROTATIONS,29114.0,0.0,10,abb
-games,50000,rubro_negra,AppID,SAVE_INDEX_MS,28.7453,2.8990705426241554,10,abb
+games,50000,rubro_negra,AppID,SAVE_INDEX_MS,28.3427,2.614357029515628,10,abb
 games,50000,rubro_negra,AppID,TREE_HEIGHT,19.0,0.0,10,abb
-games,50000,rubro_negra,Genres,BUILD_MS,1250.6734000000001,29.648289050128994,10,abb
+games,50000,rubro_negra,Genres,BUILD_MS,1119.7886,21.200040304993156,10,abb
 games,50000,rubro_negra,Genres,DISTINCT_KEYS,1939.0,0.0,10,abb
 games,50000,rubro_negra,Genres,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,rubro_negra,Genres,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,rubro_negra,Genres,INSERT_COMPARISONS,395089.0,0.0,10,abb
 games,50000,rubro_negra,Genres,RECOLORS,4508.0,0.0,10,abb
 games,50000,rubro_negra,Genres,ROTATIONS,1133.0,0.0,10,abb
-games,50000,rubro_negra,Genres,SAVE_INDEX_MS,2.2288,0.2777580081853827,10,abb
+games,50000,rubro_negra,Genres,SAVE_INDEX_MS,2.3713,0.5221521808821639,10,abb
 games,50000,rubro_negra,Genres,TREE_HEIGHT,13.0,0.0,10,abb
-games,50000,rubro_negra,Release date,BUILD_MS,1269.4617,13.86900729484427,10,abb
+games,50000,rubro_negra,Release date,BUILD_MS,1146.3343,18.42238456063711,10,abb
 games,50000,rubro_negra,Release date,DISTINCT_KEYS,4566.0,0.0,10,abb
 games,50000,rubro_negra,Release date,INDEXED_RECORDS,50000.0,0.0,10,abb
 games,50000,rubro_negra,Release date,INPUT_RECORDS,50000.0,0.0,10,abb
 games,50000,rubro_negra,Release date,INSERT_COMPARISONS,543120.0,0.0,10,abb
 games,50000,rubro_negra,Release date,RECOLORS,11054.0,0.0,10,abb
 games,50000,rubro_negra,Release date,ROTATIONS,2871.0,0.0,10,abb
-games,50000,rubro_negra,Release date,SAVE_INDEX_MS,3.4839,0.9528840957850016,10,abb
+games,50000,rubro_negra,Release date,SAVE_INDEX_MS,3.5905,1.0281685173161061,10,abb
 games,50000,rubro_negra,Release date,TREE_HEIGHT,15.0,0.0,10,abb
