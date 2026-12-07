@@ -138,6 +138,8 @@ O teste t pareado compara ABB com AVL e AVL com rubro-negra em três configuraç
 \grafico{busca_simples_por_chaves}{Busca simples nas bases asteroids (\texttt{asteroid\_designation}) e games (\texttt{AppID}), com $N=10000$; SEARCH\_MS em milissegundos por número de chaves, média e desvio padrão.}
 \grafico{busca_complexa_por_chaves}{Busca complexa nas bases asteroids (\texttt{year} e \texttt{on\_sentry\_list}) e games (\texttt{Genres} e \texttt{Release date}), com $N=10000$; SEARCH\_MS em milissegundos por número total de chaves, média e desvio padrão.}
 \grafico{entrada_crescente_altura_comparacoes}{Entrada crescente na base asteroids, chave \texttt{asteroid\_designation}; $N=1000$ e $N=10000$ chaves distintas; altura em nós e comparações de inserção em operações, por árvore; escala logarítmica.}
+\grafico{busca_comparacoes_desempenho}{Relação entre SEARCH\_COMPARISONS (comparações) e SEARCH\_MS (ms) por árvore, nas bases asteroids ($N=89227$) e games ($N=125855$), chaves de alta cardinalidade e buscas simples e complexas; médias das repetições.}
+\grafico{construcao_operacoes_desempenho}{Relação entre INSERT\_COMPARISONS + ROTATIONS + RECOLORS (operações) e BUILD\_MS (ms) por árvore, nas bases asteroids e games; chaves de alta cardinalidade e tamanhos $N$ disponíveis; médias das repetições.}
 
 \section{Discussão}
 \subsection{Onde cada árvore ganha e perde}
