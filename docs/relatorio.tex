@@ -177,11 +177,11 @@ O teste t pareado compara ABB com AVL e AVL com rubro-negra em três configuraç
 \begin{figure}[p]
 \centering
 \IfFileExists{build/graficos/busca_simples_por_chaves.pdf}{%
-  \includegraphics[width=0.98\textwidth,height=0.34\textheight,keepaspectratio]{build/graficos/busca_simples_por_chaves.pdf}
+  \includegraphics[width=0.98\textwidth,height=0.38\textheight,keepaspectratio]{build/graficos/busca_simples_por_chaves.pdf}
   \captionof{figure}{Busca simples nas bases asteroids (\texttt{asteroid\_designation}) e games (\texttt{AppID}), com $N=10000$; SEARCH\_MS em milissegundos por número de chaves, média e desvio padrão.}\label{fig:busca_simples_por_chaves}\par\vspace{0.3em}
 }{\TODO{gerar o gráfico busca_simples_por_chaves}}
 \IfFileExists{build/graficos/busca_complexa_por_chaves.pdf}{%
-  \includegraphics[width=0.98\textwidth,height=0.34\textheight,keepaspectratio]{build/graficos/busca_complexa_por_chaves.pdf}
+  \includegraphics[width=0.98\textwidth,height=0.38\textheight,keepaspectratio]{build/graficos/busca_complexa_por_chaves.pdf}
   \captionof{figure}{Busca complexa nas bases asteroids (\texttt{year} e \texttt{on\_sentry\_list}) e games (\texttt{Genres} e \texttt{Release date}), com $N=10000$; SEARCH\_MS em milissegundos por número total de chaves, média e desvio padrão.}\label{fig:busca_complexa_por_chaves}
 }{\TODO{gerar o gráfico busca_complexa_por_chaves}}
 \end{figure}
@@ -191,11 +191,11 @@ O teste t pareado compara ABB com AVL e AVL com rubro-negra em três configuraç
 \begin{figure}[p]
 \centering
 \IfFileExists{build/graficos/busca_comparacoes_desempenho.pdf}{%
-  \includegraphics[width=0.98\textwidth,height=0.34\textheight,keepaspectratio]{build/graficos/busca_comparacoes_desempenho.pdf}
+  \includegraphics[width=0.98\textwidth,height=0.38\textheight,keepaspectratio]{build/graficos/busca_comparacoes_desempenho.pdf}
   \captionof{figure}{Relação entre SEARCH\_COMPARISONS (comparações) e SEARCH\_MS (ms) por árvore, nas bases asteroids ($N=89227$) e games ($N=125855$), chaves de alta cardinalidade e buscas simples e complexas; médias das repetições.}\label{fig:busca_comparacoes_desempenho}\par\vspace{0.3em}
 }{\TODO{gerar o gráfico busca_comparacoes_desempenho}}
 \IfFileExists{build/graficos/construcao_operacoes_desempenho.pdf}{%
-  \includegraphics[width=0.98\textwidth,height=0.34\textheight,keepaspectratio]{build/graficos/construcao_operacoes_desempenho.pdf}
+  \includegraphics[width=0.98\textwidth,height=0.38\textheight,keepaspectratio]{build/graficos/construcao_operacoes_desempenho.pdf}
   \captionof{figure}{Relação entre INSERT\_COMPARISONS + ROTATIONS + RECOLORS (operações) e BUILD\_MS (ms) por árvore, nas bases asteroids e games; chaves de alta cardinalidade e tamanhos $N$ disponíveis; médias das repetições.}\label{fig:construcao_operacoes_desempenho}
 }{\TODO{gerar o gráfico construcao_operacoes_desempenho}}
 \end{figure}
