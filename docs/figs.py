@@ -640,21 +640,28 @@ def scatter_panel(lines, x, y, width, height, title, x_label, y_label, series):
     points = [point for _, values in series for point in values]
     if not points:
         return
-    x_max = max(float(p[0]) for p in points) * 1.05
-    y_max = max(float(p[1]) for p in points) * 1.08
-    x_max = max(x_max, 1.0)
-    y_max = max(y_max, 1.0)
-    X = lambda value: x + left + float(value)/x_max*plot_w
-    Y = lambda value: y + top + plot_h - float(value)/y_max*plot_h
+    x_limit = max(float(p[0]) for p in points) * 1.05
+    y_limit = max(float(p[1]) for p in points) * 1.08
+    x_limit = max(x_limit, 1e-12)
+    y_limit = max(y_limit, 1e-12)
+    x_threshold = 1.0
+    y_threshold = 0.001 if "SEARCH_MS" in y_label else 1.0
+    transform = lambda value, threshold: math.log10(1.0 + max(float(value), 0.0)/threshold)
+    x_max = transform(x_limit, x_threshold)
+    y_max = transform(y_limit, y_threshold)
+    X = lambda value: x + left + transform(value, x_threshold)/x_max*plot_w
+    Y = lambda value: y + top + plot_h - transform(value, y_threshold)/y_max*plot_h
     lines.append(f'<text x="{x+width/2}" y="{y+34}" text-anchor="middle" font-size="30" font-family="sans-serif">{html.escape(title)}</text>')
     lines.append(f'<path d="M{x+left},{y+top} V{y+top+plot_h} H{x+left+plot_w}" fill="none" stroke="#222"/>')
     for tick in range(5):
         ratio = tick / 4
         px = x + left + ratio * plot_w
         py = y + top + plot_h - ratio * plot_h
+        x_tick = x_threshold * (10 ** (ratio*x_max) - 1.0)
+        y_tick = y_threshold * (10 ** (ratio*y_max) - 1.0)
         lines.append(f'<path d="M{px:.1f},{y+top} V{y+top+plot_h} M{x+left},{py:.1f} H{x+left+plot_w}" stroke="#e4e4e4"/>')
-        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+26}" text-anchor="middle" font-size="23" font-family="sans-serif">{x_max*ratio:.3g}</text>')
-        lines.append(f'<text x="{x+left-14}" y="{py+5:.1f}" text-anchor="end" font-size="23" font-family="sans-serif">{y_max*ratio:.3g}</text>')
+        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+26}" text-anchor="middle" font-size="23" font-family="sans-serif">{x_tick:.3g}</text>')
+        lines.append(f'<text x="{x+left-14}" y="{py+5:.1f}" text-anchor="end" font-size="23" font-family="sans-serif">{y_tick:.3g}</text>')
     lines.append(f'<text x="{x+left+plot_w/2}" y="{y+height-18}" text-anchor="middle" font-size="24" font-family="sans-serif">{html.escape(x_label)}</text>')
     lines.append(f'<text transform="translate({x+20} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="23" font-family="sans-serif">{html.escape(y_label)}</text>')
     colors = {"abb": "#2457a7", "avl": "#d14a32", "rubro_negra": "#23834a"}
@@ -751,8 +758,8 @@ def make_correlation_plots(build, search, output_dir):
         search_panels.append({"title": f"{dataset}; N={size}",
                               "series": series})
     save_scatter_composite(output_dir/"busca_comparacoes_desempenho.svg",
-                           search_panels, "SEARCH_COMPARISONS (comparações)",
-                           "SEARCH_MS (ms; média das repetições)")
+                           search_panels, "Comparações (escala logarítmica)",
+                           "SEARCH_MS (ms; escala logarítmica)")
 
     build_lookup = {(r["dataset"], r["size"], r["tree"], r["key"], r["metric"]): r
                     for r in build}
@@ -776,8 +783,8 @@ def make_correlation_plots(build, search, output_dir):
                              "series": series})
     save_scatter_composite(output_dir/"construcao_operacoes_desempenho.svg",
                            build_panels,
-                           "Comparações + reparos (operações)",
-                           "BUILD_MS (ms; média das repetições)")
+                           "Operações de inserção (escala logarítmica)",
+                           "BUILD_MS (ms; escala logarítmica)")
 
 
 def make_degeneration_plot(rows, output_dir):
