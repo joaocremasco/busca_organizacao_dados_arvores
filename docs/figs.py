@@ -255,8 +255,11 @@ def build_tables(build, out):
     for dataset, (low_key, high_key) in CARDINALITY_KEYS.items():
         rows = []
         sizes = sorted({int(r["size"]) for r in build if r["dataset"] == dataset})
-        for key in (low_key, high_key):
-            for size in sizes:
+        table_keys = [(low_key, sizes), (high_key, sizes)]
+        if dataset == "asteroids":
+            table_keys.append(("year", [max(sizes)]))
+        for key, key_sizes in table_keys:
+            for size in key_sizes:
                 for tree in TREES:
                     base = {"dataset": dataset, "size": str(size), "key": key, "tree": tree}
                     fields = {metric: find_metric(build, **base, metric=metric)
@@ -271,7 +274,8 @@ def build_tables(build, out):
                                  fmt_count(fields["RECOLORS"]["mean"]),
                                  fmt_count(fields["TREE_HEIGHT"]["mean"])])
         caption = (f"Construção — base {dataset}; chaves de baixa cardinalidade "
-                   f"{latex_escape(low_key)} e alta cardinalidade {latex_escape(high_key)}; N por linha; "
+                   f"{latex_escape(low_key)} e alta cardinalidade {latex_escape(high_key)}; "
+                   + ("e year na base integral; " if dataset == "asteroids" else "") + "N por linha; "
                    "BUILD\\_MS e SAVE\\_INDEX\\_MS em ms (média $\\pm$ desvio padrão); contagens médias.")
         render_table(out / f"tabela_construcao_{dataset}.tex", caption,
                      f"tab:build-{dataset}",
@@ -283,8 +287,9 @@ def build_tables(build, out):
 def search_tables(build, search, out):
     simple_tables = []
     for dataset, keys in CARDINALITY_KEYS.items():
+        table_keys = (*keys, "year") if dataset == "asteroids" else keys
         rows = []
-        for key in keys:
+        for key in table_keys:
             for count in (1, 10, 100, 1000):
                 for tree in TREES:
                     criteria = {"dataset": dataset, "size": "10000", "search_type": "simple",
@@ -298,7 +303,9 @@ def search_tables(build, search, out):
                                  fmt_count(exported["mean"])])
         render_table(out / f"tabela_busca_simples_{dataset}.tex",
                      f"Busca simples — base {dataset}, N=10000; chaves {latex_escape(keys[0])} (baixa) e "
-                     f"{latex_escape(keys[1])} (alta cardinalidade); SEARCH\\_MS em ms (média $\\pm$ desvio padrão); "
+                     f"{latex_escape(keys[1])} (alta cardinalidade)" +
+                     (" e year; " if dataset == "asteroids" else "; ") +
+                     "SEARCH\\_MS em ms (média $\\pm$ desvio padrão); "
                      "comparações médias.", f"tab:search-simple-{dataset}",
                      ["Chave", "$Q$", "Árvore", "SEARCH\\_MS", "Comparações", "Offsets", "Únicos"], rows,
                      "ll l r r r r r", scale=True)
