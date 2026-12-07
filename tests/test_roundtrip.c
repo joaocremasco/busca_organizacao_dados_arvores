@@ -1,4 +1,5 @@
 #include "tree.h"
+#include "offset_set.h"
 
 #include <stdio.h>
 #include <stdint.h>
@@ -32,6 +33,7 @@ static bool exercise_tree(TREE *tree, TREE_KIND kind, FILE *first, FILE *second,
     unsigned int state = 271828U;
     size_t i;
     uint64_t records = 0;
+    TREE_STATS stats;
     for (i = 0; i < KEY_COUNT; i++) order[i] = i;
     for (i = KEY_COUNT - 1; i > 0; i--) {
         size_t j = next_random(&state) % (i + 1);
@@ -45,7 +47,8 @@ static bool exercise_tree(TREE *tree, TREE_KIND kind, FILE *first, FILE *second,
         if (!tree_insert(tree, key, order[i] * 2) ||
             !tree_insert(tree, key, order[i] * 2 + 1)) return false;
     }
-    if (tree_stats(tree).distinct != KEY_COUNT || !tree_write(first, tree))
+    stats = tree_stats(tree);
+    if (!stats.valid || stats.distinct != KEY_COUNT || !tree_write(first, tree))
         return false;
     rewind(first);
     *copy = tree_read(first, kind, UINT64_MAX, &records);
@@ -61,6 +64,15 @@ static bool exercise_tree(TREE *tree, TREE_KIND kind, FILE *first, FILE *second,
         }
     }
     return true;
+}
+
+static bool test_offset_set_capacity_overflow(void) {
+    uint64_t placeholder = 0;
+    size_t capacity = ((size_t)-1 / sizeof(uint64_t)) / 2 + 1;
+    OFFSET_SET set = {&placeholder, capacity, capacity};
+    return !offset_set_add(&set, UINT64_C(1)) &&
+           set.items == &placeholder && set.count == capacity &&
+           set.capacity == capacity;
 }
 
 static bool test_tree(TREE_KIND kind) {
@@ -110,6 +122,10 @@ static bool test_large_offset_item(TREE_KIND kind) {
 int main(void) {
     TREE_KIND kinds[] = {TREE_ABB, TREE_AVL, TREE_RB};
     size_t i;
+    if (!test_offset_set_capacity_overflow()) {
+        fputs("overflow de capacidade do conjunto de offsets não foi rejeitado\n", stderr);
+        return 1;
+    }
     for (i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++) {
         if (!test_tree(kinds[i])) {
             fprintf(stderr, "roundtrip falhou para árvore %u\n", (unsigned int)kinds[i]);

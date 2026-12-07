@@ -184,6 +184,7 @@ bool rb_find(const RB_TREE *tree, const char *key, TREE_OFFSETS *result,
 TREE_STATS rb_stats(const RB_TREE *tree) {
     TREE_STATS stats = {0};
     if (tree != NULL) {
+        stats.valid = true;
         stats.distinct = tree->distinct;
         stats.height = rb_height(tree->root);
         stats.comparisons = tree->comparisons;

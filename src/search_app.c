@@ -143,11 +143,15 @@ static bool write_one_record(FILE *data, FILE *out, uint64_t offset,
 static bool write_output(const char *input, const char *output,
                          OFFSET_SET *offsets, double *fetch_ms,
                          double *write_ms) {
-    FILE *data = fopen(input, "rb");
-    FILE *out = fopen(output, "wb");
+    FILE *data;
+    FILE *out;
     char *buffer = NULL;
     size_t capacity = 0, length = 0, i;
-    bool ok = data != NULL && out != NULL;
+    bool ok;
+    if (input == NULL || output == NULL) return false;
+    data = fopen(input, "rb");
+    out = fopen(output, "wb");
+    ok = data != NULL && out != NULL;
     if (data == NULL) fprintf(stderr, "Não foi possível abrir a base '%s': %s\n", input, strerror(errno));
     if (out == NULL) fprintf(stderr, "Não foi possível criar a saída '%s': %s\n", output, strerror(errno));
     if (ok) ok = write_one_record(data, out, 0, &buffer, &capacity, &length,
@@ -231,9 +235,17 @@ static void search_data_destroy(SEARCH_DATA *data) {
 }
 
 int app_run_search(const CLI_ARGS *args) {
-    double total_start = timer_now_ms();
+    double total_start;
     SEARCH_METRICS metrics = {0};
     SEARCH_DATA data = {0};
+    if (args != NULL && args->input != NULL && args->query != NULL &&
+        args->output != NULL && args->index_count != 0 &&
+        strcmp(args->input, args->output) == 0) {
+        fprintf(stderr, "Arquivo de saída não pode ser igual à base de entrada\n");
+        print_search_metrics(false, args->index_count, 0, &metrics);
+        return 1;
+    }
+    total_start = timer_now_ms();
     bool ok = prepare_search(args, &data, &metrics.load_ms);
     size_t query_count = data.queries.count;
     uint64_t index_count_metric = 0, query_count_metric = 0;

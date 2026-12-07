@@ -16,6 +16,7 @@ bool offset_set_add(OFFSET_SET *set, uint64_t offset) {
     if (set->count == set->capacity) {
         capacity = set->capacity == 0 ? OFFSET_SET_INITIAL_CAPACITY : set->capacity * 2;
         if (capacity < set->capacity) return false;
+        if (capacity > (size_t)-1 / sizeof(*grown)) return false;
         grown = realloc(set->items, capacity * sizeof(*grown));
         if (grown == NULL) return false;
         set->items = grown;

@@ -84,6 +84,28 @@ done
 test "$(md5sum "$WORK/abb.csv" | cut -d' ' -f1)" = "$(md5sum "$WORK/avl.csv" | cut -d' ' -f1)" || fail "ABB e AVL divergiram"
 test "$(md5sum "$WORK/abb.csv" | cut -d' ' -f1)" = "$(md5sum "$WORK/rubro_negra.csv" | cut -d' ' -f1)" || fail "ABB e RB divergiram"
 
+cp "$ROOT/tests/dados/complex.csv" "$WORK/same-path.csv"
+"$BIN" --mode index --reader nasa --input "$WORK/same-path.csv" \
+    --tree avl --key group --index "$WORK/same-path.idx" --limit 0 >/dev/null
+printf 'KEY|group|a\n' >"$WORK/same-path.query"
+same_path_md5=$(md5sum "$WORK/same-path.csv" | cut -d' ' -f1)
+if "$BIN" --mode search --reader nasa --input "$WORK/same-path.csv" \
+    --index "$WORK/same-path.idx" --query "$WORK/same-path.query" \
+    --output "$WORK/same-path.csv" >"$WORK/same-path.metrics" \
+    2>"$WORK/same-path.err"; then
+    fail "saída igual à base de entrada foi aceita"
+else
+    status=$?
+fi
+[ "$status" -eq 1 ] || fail "saída igual à base retornou código $status"
+grep -q '^STATUS=ERROR$' "$WORK/same-path.metrics" ||
+    fail "saída igual à base não imprimiu STATUS=ERROR"
+grep -q 'Arquivo de saída não pode ser igual à base de entrada' "$WORK/same-path.err" ||
+    fail "saída igual à base não explicou a rejeição"
+[ "$same_path_md5" = "$(md5sum "$WORK/same-path.csv" | cut -d' ' -f1)" ] ||
+    fail "busca com saída igual à base alterou a entrada"
+echo "proteção contra sobrescrita da base: OK"
+
 if "$BIN" --mode index --reader nasa --input "$ROOT/tests/dados/complex.csv" \
     --tree xyz --key group --index "$WORK/invalid-tree.idx" --limit 0 \
     >"$WORK/invalid-tree.metrics" 2>"$WORK/invalid-tree.err"; then

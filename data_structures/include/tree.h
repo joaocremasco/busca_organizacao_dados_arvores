@@ -15,6 +15,7 @@ typedef struct {
     uint64_t comparisons;
     uint64_t rotations;
     uint64_t recolors;
+    bool valid;
 } TREE_STATS;
 
 typedef struct {
@@ -31,7 +32,7 @@ bool tree_insert(TREE *tree, const char *key, uint64_t offset);
 /* Devolve offsets emprestados, válidos até mutação ou destruição; false indica chave ausente ou argumentos inválidos. */
 bool tree_find(const TREE *tree, const char *key, TREE_OFFSETS *result,
                uint64_t *comparisons);
-/* Devolve estatísticas atuais; uma árvore nula produz valores zero. */
+/* Devolve estatísticas atuais; valid é false se a medição falhar ou a árvore for nula. */
 TREE_STATS tree_stats(const TREE *tree);
 /* Grava a topologia e os itens; false indica argumentos inválidos ou falha de escrita. */
 bool tree_write(FILE *file, const TREE *tree);

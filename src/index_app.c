@@ -67,7 +67,8 @@ static bool build_tree(const CLI_ARGS *args, READER *reader, TREE *tree,
     return true;
 }
 
-static void print_index_metrics(bool ok, bool tree_type_valid, TREE_KIND kind,
+static void print_index_metrics(bool ok, bool tree_type_valid,
+                                bool height_valid, TREE_KIND kind,
                                 const char *key,
                                 const INDEX_METRICS *metrics,
                                 const TREE_STATS *stats) {
@@ -78,8 +79,12 @@ static void print_index_metrics(bool ok, bool tree_type_valid, TREE_KIND kind,
            (unsigned long long)metrics->input_records,
            (unsigned long long)metrics->indexed_records,
            (unsigned long long)stats->distinct);
-    printf("TREE_HEIGHT=%llu\nINSERT_COMPARISONS=%llu\nROTATIONS=%llu\nRECOLORS=%llu\n",
-           (unsigned long long)stats->height, (unsigned long long)stats->comparisons,
+    if (height_valid)
+        printf("TREE_HEIGHT=%llu\n", (unsigned long long)stats->height);
+    else
+        printf("TREE_HEIGHT=NA\n");
+    printf("INSERT_COMPARISONS=%llu\nROTATIONS=%llu\nRECOLORS=%llu\n",
+           (unsigned long long)stats->comparisons,
            (unsigned long long)stats->rotations, (unsigned long long)stats->recolors);
     printf("READ_MS=%.3f\nINSERT_MS=%.3f\nBUILD_MS=%.3f\nSAVE_INDEX_MS=%.3f\n",
            metrics->read_ms, metrics->insert_ms, metrics->build_ms,
@@ -122,6 +127,7 @@ int app_run_index(const CLI_ARGS *args) {
     TREE_STATS stats = {0};
     INDEX_METRICS metrics = {0};
     bool ok = valid_index_args(args, &kind);
+    bool height_valid = true;
     bool invalid_tree = !ok && args->tree_name != NULL && args->key != NULL &&
                        args->index_count == 1;
     size_t column = (size_t)-1;
@@ -129,13 +135,20 @@ int app_run_index(const CLI_ARGS *args) {
     if (ok) ok = build_tree(args, reader, tree, column, &metrics);
     if (ok) {
         stats = tree_stats(tree);
-        ok = save_built_index(args, kind, &tree, metrics.indexed_records,
-                              &stats, &metrics.save_ms);
+        height_valid = stats.valid;
+        if (!height_valid) {
+            fprintf(stderr, "Falha ao calcular estatísticas da árvore\n");
+            ok = false;
+        } else {
+            ok = save_built_index(args, kind, &tree, metrics.indexed_records,
+                                  &stats, &metrics.save_ms);
+        }
     }
     if (!ok) fprintf(stderr, "Falha ao executar indexação\n");
     if (reader != NULL) reader_close(&reader);
     if (tree != NULL) tree_destroy(&tree);
-    print_index_metrics(ok, !invalid_tree, kind, args->key, &metrics, &stats);
+    print_index_metrics(ok, !invalid_tree, height_valid, kind, args->key,
+                        &metrics, &stats);
     return ok ? 0 : 1;
 }
 

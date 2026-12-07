@@ -148,6 +148,7 @@ bool avl_find(const AVL *avl, const char *key, TREE_OFFSETS *result,
 TREE_STATS avl_stats(const AVL *avl) {
     TREE_STATS stats = {0};
     if (avl != NULL) {
+        stats.valid = true;
         stats.distinct = avl->distinct;
         stats.height = (uint64_t)node_height(avl->root);
         stats.comparisons = avl->comparisons;

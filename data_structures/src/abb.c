@@ -20,7 +20,7 @@ struct abb {
 };
 
 typedef struct {
-    ABB_NODE *node;
+    const ABB_NODE *node;
     uint64_t depth;
 } HEIGHT_ITEM;
 
@@ -129,45 +129,45 @@ bool abb_find(const ABB *abb, const char *key, TREE_OFFSETS *result,
     return false;
 }
 
-static uint64_t abb_height(const ABB_NODE *root) {
-    HEIGHT_ITEM *items = NULL;
+static bool abb_height(const ABB_NODE *root, uint64_t *height) {
+    void *items = NULL;
     size_t count = 0, capacity = 0;
-    uint64_t height = 0;
-    if (root == NULL) return 0;
-    capacity = ABB_ARRAY_INITIAL_CAPACITY;
-    items = malloc(capacity * sizeof(*items));
-    if (items == NULL) return 0;
-    items[count++] = (HEIGHT_ITEM){(ABB_NODE *)root, 1};
+    HEIGHT_ITEM initial = {root, 1};
+    if (height == NULL) return false;
+    *height = 0;
+    if (root == NULL) return true;
+    if (!array_push(&items, &count, &capacity, sizeof(initial), &initial))
+        return false;
     while (count != 0) {
-        HEIGHT_ITEM current = items[--count];
-        HEIGHT_ITEM *grown;
-        if (current.depth > height) height = current.depth;
-        if (current.node->left != NULL || current.node->right != NULL) {
-            size_t needed = count + 2;
-            if (needed > capacity) {
-                capacity *= 2;
-                grown = realloc(items, capacity * sizeof(*items));
-                if (grown == NULL) {
-                    free(items);
-                    return 0;
-                }
-                items = grown;
+        HEIGHT_ITEM current = ((HEIGHT_ITEM *)items)[--count];
+        HEIGHT_ITEM child;
+        if (current.depth > *height) *height = current.depth;
+        if (current.node->left != NULL) {
+            child = (HEIGHT_ITEM){current.node->left, current.depth + 1};
+            if (!array_push(&items, &count, &capacity, sizeof(child), &child)) {
+                free(items);
+                *height = 0;
+                return false;
             }
-            if (current.node->left != NULL)
-                items[count++] = (HEIGHT_ITEM){current.node->left, current.depth + 1};
-            if (current.node->right != NULL)
-                items[count++] = (HEIGHT_ITEM){current.node->right, current.depth + 1};
+        }
+        if (current.node->right != NULL) {
+            child = (HEIGHT_ITEM){current.node->right, current.depth + 1};
+            if (!array_push(&items, &count, &capacity, sizeof(child), &child)) {
+                free(items);
+                *height = 0;
+                return false;
+            }
         }
     }
     free(items);
-    return height;
+    return true;
 }
 
 TREE_STATS abb_stats(const ABB *abb) {
     TREE_STATS stats = {0};
     if (abb != NULL) {
         stats.distinct = abb->distinct;
-        stats.height = abb_height(abb->root);
+        stats.valid = abb_height(abb->root, &stats.height);
         stats.comparisons = abb->comparisons;
     }
     return stats;
