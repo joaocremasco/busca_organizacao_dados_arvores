@@ -6,8 +6,6 @@ Implementação em C99 de ABB, AVL e rubro-negra para indexar e buscar registros
 
 Os TADs de dados (`abb`, `avl`, `rubro_negra`, `tree`, `item` e `offset_set`) ficam em `data_structures/src/` e seus headers em `data_structures/include/`. A aplicação, os leitores, consultas, persistência e utilitários ficam em `src/` e `include/`.
 
-O conteúdo recomendado para a entrega ZIP, incluindo bases, resultados experimentais e artefatos locais que devem ficar de fora, está listado em [docs/entrega.md](docs/entrega.md).
-
 ## Compilar e testar
 
 ```sh
