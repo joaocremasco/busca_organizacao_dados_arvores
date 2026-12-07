@@ -46,7 +46,7 @@ As consultas comparam strings por igualdade exata. Chaves repetidas compartilham
 \section{Índice persistido e métricas}
 O índice usa a assinatura \texttt{AED1IDX4}. Inteiros de 32 e 64 bits são serializados em little-endian, sem persistir ponteiros. O arquivo registra árvore, chave, nome e tamanho da base, contagens de registros e chaves distintas e checksum FNV-1a amostrado. Na carga, são verificados metadados, offsets, ordenação e invariantes de balanceamento. A amostragem cobre cabeçalho, extremidades e blocos distribuídos; uma alteração fora das regiões amostradas pode não ser detectada.
 
-A altura é contada em nós: árvore vazia tem altura zero e folha, um. Rotações duplas contam duas rotações elementares; recolors contam apenas mudanças efetivas. \texttt{SEARCH\_MS} mede chamadas às árvores; \texttt{LOAD\_INDEX\_MS}, \texttt{FETCH\_MS} e \texttt{WRITE\_MS} separam carga, leitura por offset e gravação. O relógio \texttt{clock()} mede tempo de CPU. O acesso usa \texttt{fseek}/\texttt{ftell}; assim, o limite de offset depende da largura de \texttt{long}.
+A altura é contada em nós: árvore vazia tem altura zero e folha, um. Rotações duplas contam duas rotações elementares; recolors contam apenas mudanças efetivas. \texttt{SEARCH\_MS} mede chamadas às árvores; \texttt{LOAD\_INDEX\_MS}, \texttt{FETCH\_MS} e \texttt{WRITE\_MS} separam carga, leitura por offset e gravação. Os tempos usam \texttt{CLOCK\_MONOTONIC}. O acesso usa \texttt{fseek}/\texttt{ftell}; assim, o limite de offset depende de \texttt{LONG\_MAX}.
 
 \section{Complexidade}
 Se $D$ é o número de chaves distintas, o custo de inserção e busca depende da altura. A tabela resume o caso médio e o pior caso por operação.
@@ -72,9 +72,37 @@ A construção do índice, com $N$ inserções, custa $O(N\log D)$ em AVL e rubr
 Chaves repetidas não criam nós nem rotações extras; anexar o offset custa $O(1)$ amortizado após localizar a chave. A união, ordenação e deduplicação dos offsets antecedem a leitura: cada registro único exige busca por offset e leitura no arquivo, cujo custo também depende dos bytes recuperados.
 
 \section{Protocolo experimental}
-Os experimentos usam as bases locais do Projeto 1, amostras reservoir com semente fixa e a base integral. Cada configuração usa dez repetições, com a ordem das árvores alternada. A busca simples testa lotes de 1, 10, 100 e 1000 chaves; a complexa testa 10, 100 e 1000 chaves em duas colunas. Os mesmos registros e consultas são usados nas três árvores, e os arquivos de saída são comparados por MD5.
+Os experimentos usam amostras reservoir e a base integral. A seleção da amostra e das consultas usa a semente e as configurações da Tabela~\ref{tab:protocolo}. O maior reservoir é embaralhado; os tamanhos menores são prefixos dele, e a base integral é processada à parte. Em cada repetição, a ordem das árvores é rotacionada. As saídas comparadas entre as árvores tiveram MD5 idêntico.
 
-As tabelas principais mostram média e desvio padrão dos tempos e médias das contagens. Para manter a comparação legível, construção apresenta uma chave de baixa e uma de alta cardinalidade por base; busca simples usa as mesmas chaves e um tamanho representativo. Os resumos completos por configuração estão em \texttt{resultados/}: \texttt{resumo\_\allowbreak construcao.csv}, \texttt{resumo\_\allowbreak busca.csv}, \texttt{resumo\_\allowbreak testes\_pareados.csv} e \texttt{resumo\_\allowbreak degeneracao\_abb.csv}. O ambiente está descrito em \texttt{resultados/ambiente.txt}.
+Para cada coluna, os valores consultáveis são os valores distintos não vazios, sem delimitador ou quebra de linha, lidos na ordem da base. Cada lote é sorteado com reposição. Para $Q=1$, há uma chave existente; para $Q\geq2$, a primeira posição é existente, a segunda inexistente e, quando $Q\geq3$, a terceira repete a primeira; as posições restantes são existentes e sorteadas com reposição. Assim, para $Q\geq2$, há $Q-1$ posições existentes e uma inexistente, com uma repetição explícita quando $Q\geq3$; sorteios adicionais podem coincidir. Na busca complexa, $Q$ é dividido entre as duas colunas por $\lceil Q/2\rceil$ e $\lfloor Q/2\rfloor$, e cada metade segue a mesma regra. Os valores distintos efetivos podem ser menores por coincidências aleatórias, que não são gravadas no CSV bruto.
+
+As tabelas mostram médias e desvios padrão dos tempos e médias das contagens. Para manter a comparação legível, construção e busca simples destacam uma chave de baixa e uma de alta cardinalidade por base. Os resumos completos por configuração estão em \texttt{resultados/}: \texttt{resumo\_\allowbreak construcao.csv}, \texttt{resumo\_\allowbreak busca.csv}, \texttt{resumo\_\allowbreak testes\_pareados.csv} e \texttt{resumo\_\allowbreak degeneracao\_abb.csv}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Condições e protocolo experimental — bases asteroids e games; tamanhos N e lotes Q por linha; unidades e sementes indicadas.}
+\label{tab:protocolo}
+\begin{tabular}{p{3.0cm}p{11.7cm}}
+\toprule
+Campo & Condição registrada \\
+\midrule
+CPU e memória & Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz; RAM 15746 MiB \\
+Sistema e compilador & Linux-6.18.65-1-lts-x86\_64-with-glibc2.44; cc (GCC) 16.2.1 20260810 \\
+Flags e relógio & \texttt{-std=c99 -Wall -Wextra -Wpedantic -O2}; \texttt{CLOCK\_MONOTONIC} \\
+Armazenamento e governor & Não rotacional; \texttt{powersave} \\
+Cache de arquivos & Não foi limpo entre repetições; as mesmas bases foram reutilizadas \\
+Repetições e semente & 10 repetições; semente 20261125 para o reservoir e o sorteio das consultas \\
+Amostras de asteroids & N=1000, 10000, 50000 e 89227 registros; base integral com chave asteroid\_designation \\
+Amostras de games & N=1000, 10000, 50000, 100000 e 125855 registros; base integral com chave AppID \\
+Busca simples & Q=1, 10, 100 e 1000 chaves por lote; colunas year, on\_sentry\_list e asteroid\_designation; Genres, Release date e AppID \\
+Busca complexa & Q=10, 100 e 1000; asteroids: year + on\_sentry\_list; games: Genres + Release date; divisão igual entre as colunas \\
+Seleção por lote & Q=1: uma chave existente; Q maior: uma existente fixada, uma inexistente e uma repetição explícita; as demais são sorteadas com reposição \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os tempos são de tempo real medido com \texttt{CLOCK\_MONOTONIC}; o cache de arquivos não foi limpo e as repetições reutilizam as bases, de modo que \texttt{FETCH\_MS} e \texttt{WRITE\_MS} refletem a condição de cache aquecido. Os offsets usam \texttt{fseek}/\texttt{ftell}, limitados por \texttt{LONG\_MAX}. As chaves são comparadas como texto por \texttt{strcmp}, portanto colunas numéricas ficam em ordem lexicográfica, sem alterar consultas por igualdade. O checksum é amostral; uma alteração de mesmo tamanho fora das regiões amostradas pode não ser detectada. O ambiente está descrito em \texttt{resultados/ambiente.txt}.
 
 \section{Resultados}
 \subsection{Construção}
