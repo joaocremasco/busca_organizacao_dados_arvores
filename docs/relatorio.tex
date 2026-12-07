@@ -46,6 +46,37 @@ As consultas comparam strings por igualdade exata. Chaves repetidas compartilham
 \section{Índice persistido e métricas}
 O índice usa a assinatura \texttt{AED1IDX4}. Inteiros de 32 e 64 bits são serializados em little-endian, sem persistir ponteiros. O arquivo registra árvore, chave, nome e tamanho da base, contagens de registros e chaves distintas e checksum FNV-1a amostrado. Na carga, são verificados metadados, offsets, ordenação e invariantes de balanceamento. A amostragem cobre cabeçalho, extremidades e blocos distribuídos; uma alteração fora das regiões amostradas pode não ser detectada.
 
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Layout do índice AED1IDX4 — bases asteroids e games; qualquer tamanho N e chave textual; campos em bytes, inteiros ou contagens conforme a codificação.}
+\label{tab:index-layout}
+\begin{tabular}{p{4.0cm}p{10.7cm}}
+\toprule
+Campo, na ordem gravada & Codificação \\
+\midrule
+Assinatura & 8 bytes: \texttt{AED1IDX4} \\
+Versão & inteiro sem sinal de 32 bits, little-endian (valor 4) \\
+Tipo da árvore & inteiro sem sinal de 32 bits, little-endian \\
+Tipo da chave & inteiro sem sinal de 32 bits, little-endian (string) \\
+Coluna & tamanho de 32 bits + bytes do texto \\
+Base & tamanho de 32 bits + bytes do nome do arquivo \\
+Tamanho da base & inteiro sem sinal de 64 bits, little-endian (bytes) \\
+Registros & inteiro sem sinal de 64 bits, little-endian \\
+Chaves distintas & inteiro sem sinal de 64 bits, little-endian \\
+Checksum & inteiro sem sinal de 64 bits, FNV-1a amostrado \\
+Nós em pré-ordem & flag de presença de 1 byte por nó ou posição vazia; ABB explicita slots nulos \\
+Tamanho da chave & inteiro sem sinal de 32 bits, little-endian \\
+Número de offsets & inteiro sem sinal de 64 bits, little-endian \\
+Chave & bytes do texto, sem terminador \\
+Offsets & inteiros sem sinal de 64 bits, little-endian \\
+Metadado da árvore & altura de 32 bits na AVL; cor de 1 byte na rubro-negra; ausente na ABB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os percursos de gravação serializam presença e nós em pré-ordem; na carga, a recursão ou a pilha da ABB cria cada nó e associa os filhos, reconstruindo a topologia sem ler ponteiros do arquivo. A carga valida assinatura, versão, tipo, metadados da base e checksum, ordenação das chaves, limites dos offsets e contagens. Também verifica altura e balanceamento AVL ou cor, raiz e alturas negras da rubro-negra, além de rejeitar bytes excedentes.
+
 A altura é contada em nós: árvore vazia tem altura zero e folha, um. Rotações duplas contam duas rotações elementares; recolors contam apenas mudanças efetivas. \texttt{SEARCH\_MS} mede chamadas às árvores; \texttt{LOAD\_INDEX\_MS}, \texttt{FETCH\_MS} e \texttt{WRITE\_MS} separam carga, leitura por offset e gravação. Os tempos usam \texttt{CLOCK\_MONOTONIC}. O acesso usa \texttt{fseek}/\texttt{ftell}; assim, o limite de offset depende de \texttt{LONG\_MAX}.
 
 \section{Complexidade}
