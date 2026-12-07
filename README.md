@@ -36,7 +36,7 @@ Busca complexa em asteroides e busca simples/complexa em games:
 ./trabalho --mode search --reader games --input dados/games.csv --index indices/games_appid.idx --index indices/games_name.idx --query consultas/games_complexa.txt --output resultados/games_complexa.csv
 ```
 
-Os arquivos de consulta usam `KEY|coluna|valor`. Cada busca recebe um índice para todas as colunas citadas em sua consulta; os exemplos usam ABB, AVL e rubro-negra. A busca complexa combina resultados por união e elimina duplicatas pelo offset. As saídas CSV correspondentes estão em `resultados/asteroides_simples.csv`, `resultados/asteroides_complexa.csv`, `resultados/games_simples.csv` e `resultados/games_complexa.csv`.
+Os arquivos de consulta usam `KEY|coluna|valor`. Cada busca recebe um índice para todas as colunas citadas em sua consulta; os exemplos usam ABB, AVL e rubro-negra. A busca complexa combina resultados por união e elimina duplicatas pelo offset. As saídas CSV correspondentes estão em `resultados/asteroides_simples.csv`, `resultados/asteroides_complexa.csv`, `resultados/games_simples.csv` e `resultados/games_complexa.csv`. As saídas reais no formato `NOME=VALOR` de cada comando de exemplo estão em `exemplos/saidas/`.
 
 ## Relatório e dados experimentais
 
