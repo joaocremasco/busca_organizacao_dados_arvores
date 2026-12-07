@@ -25,7 +25,7 @@ O pacote deve conter o código-fonte, os arquivos necessários para compilar e t
 
 Não incluir `.git/`, executáveis `trabalho` e `trabalho_asan`, `build/`, índices `indices/*.idx`, gráficos e tabelas intermediários em `docs/build/`, nem arquivos auxiliares do LaTeX (`.aux`, `.log`, `.out`, `.toc`). O `make` recria os binários; `docs/figs.py` recria os intermediários; os índices podem ser reconstruídos pelas instruções do README.
 
-As cópias `games.csv` e `asteroid_dataset_20251019.csv` na raiz são arquivos locais antigos. A cópia canônica dos asteroides para o projeto é `dados/asteroids.csv`; a dos jogos é `dados/games.csv`. Não incluir cópias duplicadas.
+As cópias antigas `games.csv` e `asteroid_dataset_20251019.csv` da raiz foram removidas após a confirmação de que eram idênticas às bases canônicas em `dados/`. A cópia dos asteroides é `dados/asteroids.csv`; a dos jogos é `dados/games.csv`. Mantenha apenas essas cópias canônicas.
 
 ## Criar o ZIP
 
