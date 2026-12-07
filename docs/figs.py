@@ -359,25 +359,27 @@ def search_tables(build, search, out):
             criteria = {"dataset": dataset, "size": str(max_size), "search_type": search_type,
                         "key": key, "query_count": str(count), "tree": tree}
             tree_metrics.append([find_metric(search, **criteria, metric=name)
-                                 for name in ("LOAD_INDEX_MS", "DEDUP_MS", "FETCH_MS",
-                                              "WRITE_MS", "TOTAL_MS")])
+                                 for name in ("SEARCH_MS", "LOAD_INDEX_MS", "DEDUP_MS",
+                                              "FETCH_MS", "WRITE_MS", "OTHER_MS", "TOTAL_MS",
+                                              "MATCHED_OFFSETS", "OUTPUT_RECORDS")])
         key_label = latex_escape(key).replace(r"\_", r"\_\allowbreak{}")
-        config = (r"\parbox[t]{2.5cm}{\raggedright " +
-                  f"{dataset}; $N={max_size}$; {search_type}\\\\{key_label}" + "}")
-        metric_cells = []
-        for metric_index in range(5):
-            metric_cells.append(r"\shortstack{" + r"\\".join(
-                fmt_cost_inline(tree_metrics[tree_index][metric_index])
-                for tree_index in range(len(TREES))) + "}")
-        rows.append([config] + metric_cells)
+        config_text = f"{dataset}; $N={max_size}$; {search_type}\\\\{key_label}"
+        if (dataset, search_type, key) == ("asteroids", "simple", "on_sentry_list"):
+            config_text += "\\\\M=" + fmt_count(tree_metrics[0][7]["mean"]) + "; U=" + \
+                           fmt_count(tree_metrics[0][8]["mean"])
+        config = r"\parbox[t]{2.5cm}{\raggedright " + config_text + "}"
+        for tree_index, tree in enumerate(TREES):
+            tree_label = {"abb": "ABB", "avl": "AVL", "rubro_negra": "RN"}[tree]
+            rows.append([config if tree_index == 0 else "", tree_label] +
+                        [fmt_cost_inline(tree_metrics[tree_index][metric_index])
+                         for metric_index in range(7)])
     render_table(out / "tabela_custo_arquivo.tex",
-                 "Custo de busca e arquivo — bases asteroids e games; N integral por linha; "
-                 "Q=1000; cada célula lista ABB, AVL e rubro-negra, nessa ordem; LOAD, DEDUP, "
-                 "FETCH, WRITE e TOTAL em ms "
-                 "(média $\\pm$ desvio padrão).", "tab:file-cost",
-                 ["Base, N, modalidade e chave", "LOAD", "DEDUP", "FETCH", "WRITE", "TOTAL"],
-                 rows, "p{2.5cm} p{2.1cm} p{2.1cm} p{2.1cm} p{2.1cm} p{2.1cm}",
-                 size=r"\small", scale=False, tabcolsep=1.5)
+                 "Busca, arquivo e registros — bases asteroids e games; N integral por linha; Q=1000; "
+                 "cada configuração lista ABB, AVL e RN (rubro-negra); SEARCH\\_MS, LOAD\\_INDEX\\_MS, "
+                 "DEDUP\\_MS, FETCH\\_MS, WRITE\\_MS, OTHER\\_MS e TOTAL\\_MS em ms "
+                 "(média $\\pm$ desvio padrão); M/U = offsets encontrados/registros únicos.", "tab:file-cost",
+                 ["Base, N, modalidade e chave", "Árvore", "SEARCH", "LOAD", "DEDUP", "FETCH", "WRITE", "OTHER", "TOTAL"],
+                 rows, "p{2.5cm} l r r r r r r r", size=r"\small", scale=True, tabcolsep=3.0)
 
 
 def tree_comparison_table(build, search, out):
