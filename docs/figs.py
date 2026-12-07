@@ -229,6 +229,16 @@ def fmt_pair(row, digits=2):
     return f"{fmt_mean(row['mean'], digits)} $\\pm$ {fmt_mean(row['stddev'], digits)}"
 
 
+def fmt_cost_inline(row):
+    def component(value):
+        value = float(value)
+        digits = 0 if abs(value) >= 1000 else 1 if abs(value) >= 10 else 3
+        return fmt_mean(value, digits)
+    if float(row["stddev"]) == 0.0:
+        return component(row["mean"])
+    return component(row["mean"]) + r"$\pm$" + component(row["stddev"])
+
+
 def fmt_count(value):
     numeric = float(value)
     if not numeric.is_integer():
@@ -237,17 +247,19 @@ def fmt_count(value):
 
 
 def render_table(path, caption, label, headers, rows, alignments, size=r"\scriptsize",
-                 scale=False):
+                 scale=False, tabcolsep=None):
     lines = [r"\begin{table}[H]", r"\centering", size,
              rf"\caption{{{caption}}}", rf"\label{{{label}}}",
              r"\resizebox{\textwidth}{!}{%" if scale else "",
              rf"\begin{{tabular}}{{{alignments}}}", r"\toprule",
              " & ".join(headers) + " \\\\", r"\midrule"]
+    if tabcolsep is not None:
+        lines.insert(5, rf"\setlength{{\tabcolsep}}{{{tabcolsep}pt}}")
     lines.extend(" & ".join(row) + r" \\" for row in rows)
     lines.extend((r"\bottomrule", r"\end{tabular}"))
     if scale:
         lines.append("}")
-    lines.extend((r"\end{table}", r"\normalsize"))
+    lines.extend((r"\end{table}", r"\setlength{\tabcolsep}{6pt}", r"\normalsize"))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -339,24 +351,30 @@ def search_tables(build, search, out):
         max_size = max(int(row["size"]) for row in search
                        if row["dataset"] == dataset and row["search_type"] == search_type and
                        row["key"] == key and row["query_count"] == str(count))
+        tree_metrics = []
         for tree in TREES:
             criteria = {"dataset": dataset, "size": str(max_size), "search_type": search_type,
                         "key": key, "query_count": str(count), "tree": tree}
-            metrics = [find_metric(search, **criteria, metric=name)
-                       for name in ("LOAD_INDEX_MS", "SEARCH_MS", "DEDUP_MS", "FETCH_MS",
-                                    "WRITE_MS", "OTHER_MS", "TOTAL_MS")]
-            matched = find_metric(search, **criteria, metric="MATCHED_OFFSETS")
-            output = find_metric(search, **criteria, metric="OUTPUT_RECORDS")
-            rows.append([dataset, str(max_size), search_type, latex_escape(key),
-                         latex_escape(tree)] + [fmt_pair(metric, 3) for metric in metrics] +
-                        [fmt_count(matched["mean"]), fmt_count(output["mean"])])
+            tree_metrics.append([find_metric(search, **criteria, metric=name)
+                                 for name in ("LOAD_INDEX_MS", "DEDUP_MS", "FETCH_MS",
+                                              "WRITE_MS", "TOTAL_MS")])
+        key_label = latex_escape(key).replace(r"\_", r"\_\allowbreak{}")
+        config = (r"\parbox[t]{2.5cm}{\raggedright " +
+                  f"{dataset}; $N={max_size}$; {search_type}\\\\{key_label}" + "}")
+        metric_cells = []
+        for metric_index in range(5):
+            metric_cells.append(r"\shortstack{" + r"\\".join(
+                fmt_cost_inline(tree_metrics[tree_index][metric_index])
+                for tree_index in range(len(TREES))) + "}")
+        rows.append([config] + metric_cells)
     render_table(out / "tabela_custo_arquivo.tex",
                  "Custo de busca e arquivo — bases asteroids e games; N integral por linha; "
-                 "Q=1000, modalidade e chaves indicadas; tempos em ms (média $\\pm$ desvio padrão); "
-                 "offsets e registros como médias inteiras.", "tab:file-cost",
-                 ["Base", "$N$", "Busca", "Chave(s)", "Árvore", "Carga", "Árvore", "Dedup.",
-                  "Leitura", "Escrita", "Outros", "Total", "Offsets", "Únicos"],
-                 rows, "l r l l l r r r r r r r r r", size=r"\tiny", scale=True)
+                 "Q=1000; cada célula lista ABB, AVL e rubro-negra, nessa ordem; LOAD, DEDUP, "
+                 "FETCH, WRITE e TOTAL em ms "
+                 "(média $\\pm$ desvio padrão).", "tab:file-cost",
+                 ["Base, N, modalidade e chave", "LOAD", "DEDUP", "FETCH", "WRITE", "TOTAL"],
+                 rows, "p{2.5cm} p{2.1cm} p{2.1cm} p{2.1cm} p{2.1cm} p{2.1cm}",
+                 size=r"\small", scale=False, tabcolsep=1.5)
 
 
 def tree_comparison_table(build, search, out):
@@ -457,25 +475,29 @@ def tree_comparison_table(build, search, out):
 def statistical_table(tests, out):
     rows = []
     for row in tests:
-        rows.append([row["dataset"], row["size"], row["input_order"], latex_escape(row["metric"]),
-                     latex_escape(row["key"]), str(row["query_count"]), latex_escape(row["pair"]),
-                     str(row["repetitions"]), str(row["degrees_freedom"]),
+        mode = ({"simple": "busca simples", "complex": "busca complexa"}[row["search_type"]]
+                if row["metric"] == "SEARCH_MS" else "construção")
+        key_label = latex_escape(row["key"]).replace(r"\_", r"\_\allowbreak{}")
+        config = (r"\parbox[t]{3.5cm}{\raggedright " +
+                  f"{row['dataset']}; $N={row['size']}$\\\\" +
+                  f"{row['input_order']}; {mode}\\\\" + key_label + "}")
+        pair = {"abb-avl": "ABB--AVL", "avl-rubro_negra": "AVL--RN"}.get(
+            row["pair"], latex_escape(row["pair"]))
+        rows.append([config, pair, str(row["degrees_freedom"]),
                      fmt_mean(row["first_mean_ms"], 4),
                      fmt_mean(row["second_mean_ms"], 4),
-                     fmt_mean(row["mean_difference_ms"], 5),
                      fmt_mean(row["difference_pct"], 2)
                      if isinstance(row["difference_pct"], float) else row["difference_pct"],
                      fmt_mean(row["sd_difference_ms"], 5), fmt_mean(row["t"], 3),
                      fmt_p(row["p_value"]),
                      "Sim" if row["reject_h0"] is True else "Não"])
     render_table(out / "tabela_testes_pareados.tex",
-                 "Teste t pareado — bases asteroids e games; N, ordem, modalidade e chave por linha; "
-                 "Q=1000 nas buscas; tempos em ms; diferença percentual com o segundo método como referência; "
-                 "decisão a 5\\%.", "tab:paired-t",
-                 ["Base", "$N$", "Ordem", "Métrica", "Chave", "$Q$", "Par", "$r$", "$gl$",
-                  "Média A", "Média B", "$\\bar d$", "$\\Delta$\\%", "$s_d$", "$t$", "$p$",
-                  "Rejeita $H_0$"], rows,
-                 "l r l l l r l r r r r r r r r r l", size=r"\tiny", scale=True)
+                 "Teste t pareado — configuração, par, graus de liberdade, médias e diferença percentual por linha; "
+                 "tempos em ms; Q=1000 nas buscas; $r=10$; segundo método como referência; decisão a 5\\%.", "tab:paired-t",
+                 ["Base e configuração", "Par", "$gl$", "Média A", "Média B", "$\\Delta$\\%",
+                  "$s_d$", "$t$", "$p$", "$H_0$"], rows,
+                 "p{3.5cm} l r r r r r r r l", size=r"\small", scale=False,
+                 tabcolsep=1.5)
 
 
 def summarize_degeneracy(rows):
@@ -646,12 +668,11 @@ def scatter_panel(lines, x, y, width, height, title, x_label, y_label, series):
 
 
 def save_scatter_composite(path, panels, x_label, y_label):
-    width, panel_height = 1400, 650
-    height = panel_height * len(panels)
+    width, height = 1400, 650
     lines = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
              '<rect width="100%" height="100%" fill="white"/>']
     for i, panel in enumerate(panels):
-        scatter_panel(lines, 10, i*panel_height, 1380, panel_height, panel["title"],
+        scatter_panel(lines, 10+i*690, 0, 680, height, panel["title"],
                       x_label, y_label, panel["series"])
     lines.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -755,7 +776,7 @@ def make_correlation_plots(build, search, output_dir):
                              "series": series})
     save_scatter_composite(output_dir/"construcao_operacoes_desempenho.svg",
                            build_panels,
-                           "INSERT_COMPARISONS + ROTATIONS + RECOLORS (operações)",
+                           "Comparações + reparos (operações)",
                            "BUILD_MS (ms; média das repetições)")
 
 
