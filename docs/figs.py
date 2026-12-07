@@ -247,7 +247,7 @@ def fmt_count(value):
 
 
 def render_table(path, caption, label, headers, rows, alignments, size=r"\scriptsize",
-                 scale=False, tabcolsep=None):
+                 scale=False, tabcolsep=None, row_rules=False):
     lines = [r"\begin{table}[H]", r"\centering", size,
              rf"\caption{{{caption}}}", rf"\label{{{label}}}",
              r"\resizebox{\textwidth}{!}{%" if scale else "",
@@ -255,7 +255,10 @@ def render_table(path, caption, label, headers, rows, alignments, size=r"\script
              " & ".join(headers) + " \\\\", r"\midrule"]
     if tabcolsep is not None:
         lines.insert(5, rf"\setlength{{\tabcolsep}}{{{tabcolsep}pt}}")
-    lines.extend(" & ".join(row) + r" \\" for row in rows)
+    for index, row in enumerate(rows):
+        lines.append(" & ".join(row) + r" \\")
+        if row_rules and index < len(rows) - 1:
+            lines.append(r"\midrule")
     lines.extend((r"\bottomrule", r"\end{tabular}"))
     if scale:
         lines.append("}")
@@ -388,7 +391,10 @@ def tree_comparison_table(build, search, out):
                            key=key, query_count=str(q), tree=tree, metric=metric)
 
     def cell(*items):
-        return r"\shortstack[l]{" + r"\\".join(items) + "}"
+        return r"\parbox[t]{2.7cm}{\raggedright " + r"\\".join(items) + "}"
+
+    def box(text, width):
+        return rf"\parbox[t]{{{width}}}{{\raggedright {text}}}"
 
     def timing_text(measures):
         display = {"abb": "ABB", "avl": "AVL", "rubro_negra": "rubro-negra"}
@@ -421,7 +427,7 @@ def tree_comparison_table(build, search, out):
         high.append(cell("h=" + fmt_count(b(10000, "asteroid_designation", tree, "TREE_HEIGHT")["mean"]),
                          "I=" + fmt_count(b(10000, "asteroid_designation", tree, "INSERT_COMPARISONS")["mean"]),
                          "R=" + fmt_count(b(10000, "asteroid_designation", tree, "ROTATIONS")["mean"]),
-                         "C=" + fmt_count(b(10000, "asteroid_designation", tree, "RECOLORS")["mean"])))
+                         "Rc=" + fmt_count(b(10000, "asteroid_designation", tree, "RECOLORS")["mean"])))
         dr = deg[tree]
         ordered.append(cell("h=" + fmt_count(float(dr["mean_TREE_HEIGHT"])),
                             "I=" + fmt_count(float(dr["mean_INSERT_COMPARISONS"])),
@@ -437,38 +443,41 @@ def tree_comparison_table(build, search, out):
         simple_times[tree], complex_times[tree] = sm, cm
         build_cells.append(cell("B=" + fmt_pair(bm),
                                 "S=" + fmt_pair(sm),
-                                "comp. busca=" + fmt_count(s("simple", "asteroid_designation", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
-                                "rotações=" + fmt_count(b(10000, "asteroid_designation", tree, "ROTATIONS")["mean"]),
-                                "recolors=" + fmt_count(b(10000, "asteroid_designation", tree, "RECOLORS")["mean"])))
+                                "Cs=" + fmt_count(s("simple", "asteroid_designation", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
+                                "R=" + fmt_count(b(10000, "asteroid_designation", tree, "ROTATIONS")["mean"]),
+                                "Rc=" + fmt_count(b(10000, "asteroid_designation", tree, "RECOLORS")["mean"])))
         simple_cells.append(cell("S=" + fmt_pair(sm),
-                                 "comp.=" + fmt_count(s("simple", "asteroid_designation", 1000, tree, "SEARCH_COMPARISONS")["mean"])))
+                                 "Cs=" + fmt_count(s("simple", "asteroid_designation", 1000, tree, "SEARCH_COMPARISONS")["mean"])))
         complex_cells.append(cell("S=" + fmt_pair(cm),
-                                  "comp.=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
+                                  "Cs=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
                                   "M=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "MATCHED_OFFSETS")["mean"]),
                                   "U=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "OUTPUT_RECORDS")["mean"])))
 
-    rows.append(["Baixa cardinalidade aleatória; N=10000; on\\_sentry\\_list"] + low +
-                ["Contagens iguais; construção: " + timing_text(low_times) + "."])
-    rows.append(["Alta cardinalidade aleatória; N=10000; asteroid\\_designation"] + high +
-                ["AVL tem altura e comparações menores; AVL/RN usam rotações e RN também recolors."])
-    rows.append(["Entrada crescente; N=10000; asteroid\\_designation"] + ordered +
-                ["ABB degenera; AVL e RN mantêm altura menor. Construção balanceada: " +
-                 timing_text({t: {"mean": float(deg[t]["mean_BUILD_MS"]),
-                                 "stddev": float(deg[t]["stddev_BUILD_MS"])} for t in ("avl", "rubro_negra")}) + "."])
-    rows.append(["Construção versus busca simples; N=10000; asteroid\\_designation; Q=1000"] + build_cells +
-                ["Tempos de construção: " + timing_text(high_times) + ". Busca: " + timing_text(simple_times) + "."])
-    rows.append(["Busca simples/complexa; N=10000; Q=1000"] +
-                [cell("Simples " + simple_cells[i][len(r"\shortstack[l]{"):-1],
-                      "Complexa " + complex_cells[i][len(r"\shortstack[l]{"):-1]) for i in range(3)] +
-                ["Simples: " + timing_text(simple_times) + ". Complexa (year+on\\_sentry\\_list): " +
-                 timing_text(complex_times) + "."])
+    rows.append([box(r"Baixa cardinalidade aleatória; on\_sentry\_\allowbreak{}list", "2.5cm")] + low +
+                [box(r"Contagens iguais; BUILD\_MS empata dentro da variabilidade.", "4.3cm")])
+    rows.append([box(r"Alta cardinalidade aleatória; asteroid\_\allowbreak{}designation", "2.5cm")] + high +
+                [box("AVL tem menor altura e menos comparações; AVL e RN fazem rotações, e RN também recolors.", "4.3cm")])
+    rows.append([box(r"Entrada crescente; asteroid\_\allowbreak{}designation", "2.5cm")] + ordered +
+                [box(r"ABB degenera; AVL/RN mantêm altura menor; BUILD\_MS de AVL e RN empata dentro da variabilidade.", "4.3cm")])
+    rows.append([box(r"Construção e busca simples; asteroid\_\allowbreak{}designation", "2.5cm")] + build_cells +
+                [box(r"BUILD\_MS e SEARCH\_MS empatam dentro da variabilidade; as contagens são determinísticas.", "4.3cm")])
+    rows.append([box("Busca simples e complexa", "2.5cm")] +
+                [cell("Simples: S=" + fmt_pair(simple_times[tree]),
+                      "Cs=" + fmt_count(s("simple", "asteroid_designation", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
+                      "Complexa: S=" + fmt_pair(complex_times[tree]),
+                      "Cs=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "SEARCH_COMPARISONS")["mean"]),
+                      "M=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "MATCHED_OFFSETS")["mean"]),
+                      "U=" + fmt_count(s("complex", "year+on_sentry_list", 1000, tree, "OUTPUT_RECORDS")["mean"]))
+                 for tree in TREES] +
+                [box("As modalidades usam chaves de cardinalidades distintas; M maior que U indica offsets duplicados.", "4.3cm")])
     render_table(out/"tabela_quadro_arvores.tex",
                  "Comparação por situação — base asteroids; N=10000, Q=1000; chaves indicadas por linha; "
-                 "altura e comparações em contagens; M=offsets encontrados, U=registros únicos; "
-                 "BUILD\\_MS e SEARCH\\_MS em ms (média $\\pm$ desvio padrão).",
+                 "h=altura (nós), I=comparações de inserção, R=rotações, Rc=recolors, Cs=comparações de busca, "
+                 "M=offsets encontrados, U=registros únicos; B=BUILD\\_MS e S=SEARCH\\_MS em ms "
+                 "(média $\\pm$ desvio padrão).",
                  "tab:tree-comparison", ["Situação", "ABB", "AVL", "Rubro-negra", "Conclusão"],
-                 rows, "p{2.5cm} p{3.0cm} p{3.0cm} p{3.0cm} p{5.0cm}",
-                 size=r"\tiny", scale=True)
+                 rows, "p{2.5cm} p{2.7cm} p{2.7cm} p{2.7cm} p{4.3cm}",
+                 size=r"\small", scale=False, tabcolsep=3.0, row_rules=True)
 
 
 
@@ -553,7 +562,7 @@ def degeneration_table(summary, out):
 
 def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
               logarithmic=False, logarithmic_y=False):
-    left, right, top, bottom = 125, 35, 75, 110
+    left, right, top, bottom = 150, 35, 75, 110
     plot_w, plot_h = width-left-right, height-top-bottom
     all_points = [point for _, points in series for point in points]
     if not all_points:
@@ -583,8 +592,10 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
         py = y+top+plot_h-ratio*plot_h
         transformed_val = y_min+ratio*(y_max-y_min)
         val = 10 ** transformed_val if logarithmic_y else transformed_val
+        tick_label = (f"{int(round(val)):,}".replace(",", ".")
+                      if 100 <= val < 100_000 else f"{val:.2g}")
         lines.append(f'<path d="M{x+left},{py:.1f} H{x+width-right}" stroke="#ddd"/>')
-        lines.append(f'<text x="{x+left-12}" y="{py+5:.1f}" text-anchor="end" font-size="23" font-family="sans-serif">{val:.3g}</text>')
+        lines.append(f'<text x="{x+left-12}" y="{py+5:.1f}" text-anchor="end" font-size="23" font-family="sans-serif">{tick_label}</text>')
     ticks = sorted(set(raw_x))
     if len(ticks) > 5:
         ticks = [ticks[round(i*(len(ticks)-1)/4)] for i in range(5)]
