@@ -1,7 +1,7 @@
 #ifndef TIMER_H
 #define TIMER_H
 
-/* Devolve o tempo de CPU do processo em milissegundos; devolve 0.0 se clock() falhar. */
+/* Devolve o tempo real decorrido, em milissegundos monotônicos; 0.0 indica falha. */
 double timer_now_ms(void);
 
 #endif
