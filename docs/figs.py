@@ -531,7 +531,7 @@ def degeneration_table(summary, out):
 
 def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
               logarithmic=False, logarithmic_y=False):
-    left, right, top, bottom = 65, 20, 55, 85
+    left, right, top, bottom = 95, 35, 75, 105
     plot_w, plot_h = width-left-right, height-top-bottom
     all_points = [point for _, points in series for point in points]
     if not all_points:
@@ -554,7 +554,7 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
         y_max = y_min + 1
     X = lambda value: x + left + (transform_x(value)-x_min)/(x_max-x_min)*plot_w
     Y = lambda value: y + top + plot_h - (transform_y(value)-y_min)/(y_max-y_min)*plot_h
-    lines.append(f'<text x="{x+width/2}" y="{y+22}" text-anchor="middle" font-size="20" font-family="sans-serif">{html.escape(title)}</text>')
+    lines.append(f'<text x="{x+width/2}" y="{y+30}" text-anchor="middle" font-size="28" font-family="sans-serif">{html.escape(title)}</text>')
     lines.append(f'<path d="M{x+left},{y+top} V{y+top+plot_h} H{x+width-right}" fill="none" stroke="#222"/>')
     for tick in range(5):
         ratio = tick/4
@@ -562,16 +562,16 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
         transformed_val = y_min+ratio*(y_max-y_min)
         val = 10 ** transformed_val if logarithmic_y else transformed_val
         lines.append(f'<path d="M{x+left},{py:.1f} H{x+width-right}" stroke="#ddd"/>')
-        lines.append(f'<text x="{x+left-8}" y="{py+4:.1f}" text-anchor="end" font-size="13" font-family="sans-serif">{val:.3g}</text>')
+        lines.append(f'<text x="{x+left-12}" y="{py+5:.1f}" text-anchor="end" font-size="19" font-family="sans-serif">{val:.3g}</text>')
     ticks = sorted(set(raw_x))
     if len(ticks) > 5:
         ticks = [ticks[round(i*(len(ticks)-1)/4)] for i in range(5)]
     for val in ticks:
         px = X(val)
         lines.append(f'<path d="M{px:.1f},{y+top} V{y+top+plot_h}" stroke="#eee"/>')
-        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+18}" text-anchor="middle" font-size="13" font-family="sans-serif">{val:g}</text>')
-    lines.append(f'<text x="{x+width/2}" y="{y+height-15}" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(x_label)}</text>')
-    lines.append(f'<text transform="translate({x+13} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(y_label)}</text>')
+        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+25}" text-anchor="middle" font-size="19" font-family="sans-serif">{val:g}</text>')
+    lines.append(f'<text x="{x+width/2}" y="{y+height-18}" text-anchor="middle" font-size="21" font-family="sans-serif">{html.escape(x_label)}</text>')
+    lines.append(f'<text transform="translate({x+20} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="20" font-family="sans-serif">{html.escape(y_label)}</text>')
     colors = {"abb": "#2457a7", "avl": "#d14a32", "rubro_negra": "#23834a"}
     for si, (label, points) in enumerate(series):
         ordered = sorted(points, key=lambda p: float(p[0]))
@@ -583,21 +583,24 @@ def panel_svg(lines, x, y, width, height, title, x_label, y_label, series,
         for p in ordered:
             low = max(0.0, float(p[1])-float(p[2])) if not logarithmic_y else max(float(p[1])-float(p[2]), 1e-12)
             px, py, y1, y2 = X(p[0]), Y(p[1]), Y(low), Y(float(p[1])+float(p[2]))
-            lines.append(f'<path d="M{px:.1f},{y1:.1f} V{y2:.1f} M{px-4:.1f},{y1:.1f} H{px+4:.1f} M{px-4:.1f},{y2:.1f} H{px+4:.1f}" stroke="{color}"/>')
-            lines.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.3" fill="{color}"/>')
-        ly = y+height-44+(si//3)*16
-        lx = x+left+(si%3)*155
-        lines.append(f'<path d="M{lx},{ly} h20" stroke="{color}" stroke-width="3"/><text x="{lx+25}" y="{ly+4}" font-size="12" font-family="sans-serif">{html.escape(label)}</text>')
+            lines.append(f'<path d="M{px:.1f},{y1:.1f} V{y2:.1f} M{px-6:.1f},{y1:.1f} H{px+6:.1f} M{px-6:.1f},{y2:.1f} H{px+6:.1f}" stroke="{color}" stroke-width="1.8"/>')
+            lines.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="{color}"/>')
+        ly = y+height-48+(si//3)*20
+        lx = x+left+(si%3)*190
+        lines.append(f'<path d="M{lx},{ly} h26" stroke="{color}" stroke-width="4"/><text x="{lx+34}" y="{ly+5}" font-size="18" font-family="sans-serif">{html.escape(label)}</text>')
 
 
 def save_composite(path, panels, x_label, y_label, logarithmic=False,
-                   logarithmic_y=False):
-    width, panel_height = 1400, 610
-    height = panel_height
+                   logarithmic_y=False, horizontal=False):
+    width, panel_height = 1400, 650
+    height = panel_height if horizontal else panel_height * len(panels)
     lines = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
              '<rect width="100%" height="100%" fill="white"/>']
     for i, panel in enumerate(panels):
-        panel_svg(lines, 10+i*690, 0, 680, panel_height, panel["title"],
+        x = 10 + i * 690 if horizontal else 10
+        y = 0 if horizontal else i * panel_height
+        panel_width = 680 if horizontal else 1380
+        panel_svg(lines, x, y, panel_width, panel_height, panel["title"],
                   x_label, y_label, panel["series"], logarithmic, logarithmic_y)
     lines.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -610,7 +613,7 @@ def save_composite(path, panels, x_label, y_label, logarithmic=False,
 
 
 def scatter_panel(lines, x, y, width, height, title, x_label, y_label, series):
-    left, right, top, bottom = 80, 25, 55, 90
+    left, right, top, bottom = 105, 40, 70, 105
     plot_w, plot_h = width-left-right, height-top-bottom
     points = [point for _, values in series for point in values]
     if not points:
@@ -621,33 +624,34 @@ def scatter_panel(lines, x, y, width, height, title, x_label, y_label, series):
     y_max = max(y_max, 1.0)
     X = lambda value: x + left + float(value)/x_max*plot_w
     Y = lambda value: y + top + plot_h - float(value)/y_max*plot_h
-    lines.append(f'<text x="{x+width/2}" y="{y+25}" text-anchor="middle" font-size="20" font-family="sans-serif">{html.escape(title)}</text>')
+    lines.append(f'<text x="{x+width/2}" y="{y+34}" text-anchor="middle" font-size="28" font-family="sans-serif">{html.escape(title)}</text>')
     lines.append(f'<path d="M{x+left},{y+top} V{y+top+plot_h} H{x+left+plot_w}" fill="none" stroke="#222"/>')
     for tick in range(5):
         ratio = tick / 4
         px = x + left + ratio * plot_w
         py = y + top + plot_h - ratio * plot_h
         lines.append(f'<path d="M{px:.1f},{y+top} V{y+top+plot_h} M{x+left},{py:.1f} H{x+left+plot_w}" stroke="#e4e4e4"/>')
-        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+20}" text-anchor="middle" font-size="13" font-family="sans-serif">{x_max*ratio:.3g}</text>')
-        lines.append(f'<text x="{x+left-10}" y="{py+4:.1f}" text-anchor="end" font-size="13" font-family="sans-serif">{y_max*ratio:.3g}</text>')
-    lines.append(f'<text x="{x+left+plot_w/2}" y="{y+height-18}" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(x_label)}</text>')
-    lines.append(f'<text transform="translate({x+17} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="15" font-family="sans-serif">{html.escape(y_label)}</text>')
+        lines.append(f'<text x="{px:.1f}" y="{y+top+plot_h+26}" text-anchor="middle" font-size="19" font-family="sans-serif">{x_max*ratio:.3g}</text>')
+        lines.append(f'<text x="{x+left-14}" y="{py+5:.1f}" text-anchor="end" font-size="19" font-family="sans-serif">{y_max*ratio:.3g}</text>')
+    lines.append(f'<text x="{x+left+plot_w/2}" y="{y+height-18}" text-anchor="middle" font-size="21" font-family="sans-serif">{html.escape(x_label)}</text>')
+    lines.append(f'<text transform="translate({x+20} {y+top+plot_h/2}) rotate(-90)" text-anchor="middle" font-size="20" font-family="sans-serif">{html.escape(y_label)}</text>')
     colors = {"abb": "#2457a7", "avl": "#d14a32", "rubro_negra": "#23834a"}
     for i, (tree, values) in enumerate(series):
         color = colors[tree]
         for px, py in values:
-            lines.append(f'<circle cx="{X(px):.1f}" cy="{Y(py):.1f}" r="4" fill="{color}" fill-opacity="0.78"/>')
+            lines.append(f'<circle cx="{X(px):.1f}" cy="{Y(py):.1f}" r="6" fill="{color}" fill-opacity="0.82"/>')
         lx = x + left + i * 150
         ly = y + height - 48
-        lines.append(f'<circle cx="{lx+5}" cy="{ly}" r="4" fill="{color}"/><text x="{lx+16}" y="{ly+4}" font-size="12" font-family="sans-serif">{html.escape(tree)}</text>')
+        lines.append(f'<circle cx="{lx+6}" cy="{ly}" r="6" fill="{color}"/><text x="{lx+22}" y="{ly+5}" font-size="18" font-family="sans-serif">{html.escape(tree)}</text>')
 
 
 def save_scatter_composite(path, panels, x_label, y_label):
-    width, height = 1400, 620
+    width, panel_height = 1400, 650
+    height = panel_height * len(panels)
     lines = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
              '<rect width="100%" height="100%" fill="white"/>']
     for i, panel in enumerate(panels):
-        scatter_panel(lines, 10+i*690, 0, 680, height, panel["title"],
+        scatter_panel(lines, 10, i*panel_height, 1380, panel_height, panel["title"],
                       x_label, y_label, panel["series"])
     lines.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -689,7 +693,8 @@ def make_required_plots(build, search, output_dir):
                        "series": plot_series(search, {"dataset": dataset, "size": "10000",
                            "search_type": "simple", "key": key}, "query_count", "SEARCH_MS")})
     save_composite(output_dir/"busca_simples_por_chaves.svg", panels,
-                   "Chaves consultadas (Q)", "SEARCH_MS (ms)", logarithmic=True)
+                   "Chaves consultadas (Q)", "SEARCH_MS (ms)", logarithmic=True,
+                   horizontal=True)
 
     panels = []
     for dataset, key in COMPLEX_KEYS.items():
@@ -697,7 +702,8 @@ def make_required_plots(build, search, output_dir):
                        "series": plot_series(search, {"dataset": dataset, "size": "10000",
                            "search_type": "complex", "key": key}, "query_count", "SEARCH_MS")})
     save_composite(output_dir/"busca_complexa_por_chaves.svg", panels,
-                   "Chaves consultadas (Q)", "SEARCH_MS (ms)", logarithmic=True)
+                   "Chaves consultadas (Q)", "SEARCH_MS (ms)", logarithmic=True,
+                   horizontal=True)
 
 
 def make_correlation_plots(build, search, output_dir):
