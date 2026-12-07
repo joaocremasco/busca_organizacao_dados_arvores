@@ -457,7 +457,7 @@ def tree_comparison_table(build, search, out):
 def statistical_table(tests, out):
     rows = []
     for row in tests:
-        rows.append([row["dataset"], row["size"], row["input_order"], row["metric"],
+        rows.append([row["dataset"], row["size"], row["input_order"], latex_escape(row["metric"]),
                      latex_escape(row["key"]), str(row["query_count"]), latex_escape(row["pair"]),
                      str(row["repetitions"]), str(row["degrees_freedom"]),
                      fmt_mean(row["first_mean_ms"], 4),
